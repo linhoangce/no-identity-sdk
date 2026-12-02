@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:no-identity:0.2:booking-intent-payload",
+  "title": "no-identity/0.2 booking-intent-payload",
+  "description": "Payload of the no-identity-booking-intent+jwt an agent signs after the user approves one exact offer in chat (ES256, aud = service id). Produced by authorizeBooking; checked by verifyBookingIntent: linked key, iat no later than now+5 s, exp-iat <= 600 s, exp-now <= 605 s, current offer hash, offer not expired, jti used once.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "spec",
+    "offer_id",
+    "offer_sha256",
+    "passenger_ref",
+    "aud",
+    "iat",
+    "exp",
+    "jti"
+  ],
+  "properties": {
+    "spec": {
+      "const": "no-identity/0.2"
+    },
+    "offer_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._-]{1,64}$"
+    },
+    "offer_sha256": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]+$",
+      "minLength": 43,
+      "maxLength": 43
+    },
+    "passenger_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "aud": {
+      "type": "string",
+      "format": "uri"
+    },
+    "iat": {
+      "type": "integer"
+    },
+    "exp": {
+      "type": "integer"
+    },
+    "jti": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

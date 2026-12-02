@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:no-identity:0.2:offer-jws-payload",
+  "title": "no-identity/0.2 offer-jws-payload",
+  "description": "Payload of the no-identity-offer+jwt the service signs (ES256, iss = service id, exp = offer.expires_at). Produced by publishOffer; checked by readOffer, which recomputes offer_sha256.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "spec",
+    "offer",
+    "offer_sha256",
+    "iss",
+    "iat",
+    "exp"
+  ],
+  "properties": {
+    "spec": {
+      "const": "no-identity/0.2"
+    },
+    "offer": {
+      "$ref": "urn:no-identity:0.2:offer-document"
+    },
+    "offer_sha256": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]+$",
+      "minLength": 43,
+      "maxLength": 43
+    },
+    "iss": {
+      "type": "string",
+      "format": "uri"
+    },
+    "iat": {
+      "type": "integer"
+    },
+    "exp": {
+      "type": "integer"
+    }
+  }
+}

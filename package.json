@@ -1,0 +1,29 @@
+{
+  "name": "no-identity-sdk",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "packageManager": "pnpm@9.4.0",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "build": "node scripts/pnpm.mjs -r run build",
+    "typecheck": "node scripts/pnpm.mjs -r --if-present run typecheck",
+    "test": "node scripts/pnpm.mjs -r run build && node scripts/pnpm.mjs -r --if-present run test",
+    "example": "node scripts/pnpm.mjs --filter @no-identity/booking-provider run example",
+    "test:packages": "node scripts/test-packages.mjs",
+    "schemas": "node scripts/pnpm.mjs --filter @no-identity/protocol run schemas",
+    "demo:init": "node scripts/pnpm.mjs --filter @no-identity/demo run init",
+    "demo:provider": "node scripts/pnpm.mjs --filter @no-identity/demo run provider",
+    "demo:agent": "node scripts/pnpm.mjs --filter @no-identity/demo run agent",
+    "demo:wallet": "node scripts/pnpm.mjs --filter @no-identity/demo run wallet",
+    "demo:e2e": "node scripts/pnpm.mjs --filter @no-identity/demo run e2e"
+  },
+  "devDependencies": {
+    "@types/node": "24.10.1",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3",
+    "vitest": "5.0.3"
+  }
+}

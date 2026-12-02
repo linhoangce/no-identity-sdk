@@ -1,0 +1,59 @@
+{
+  "name": "@no-identity/mdoc-verifier",
+  "version": "0.2.0-preview.0",
+  "description": "Decrypts and verifies ISO mdoc presentations returned through the browser Digital Credentials API.",
+  "license": "Apache-2.0",
+  "keywords": [
+    "no-identity",
+    "booking",
+    "digital-identity",
+    "wallet",
+    "mdoc",
+    "mdl",
+    "openid4vp",
+    "iso-18013-5",
+    "digital-credentials-api"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/linhoangce/no-identity-sdk.git",
+    "directory": "packages/mdoc-verifier"
+  },
+  "homepage": "https://github.com/linhoangce/no-identity-sdk#readme",
+  "bugs": {
+    "url": "https://github.com/linhoangce/no-identity-sdk/issues"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "test": "vitest run --config vitest.config.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "build": "tsc -p tsconfig.build.json"
+  },
+  "dependencies": {
+    "cbor-x": "1.6.9",
+    "@hpke/core": "1.10.1",
+    "@peculiar/x509": "2.1.0",
+    "reflect-metadata": "0.2.2",
+    "jose": "6.2.12"
+  },
+  "devDependencies": {
+    "@types/node": "24.10.1",
+    "typescript": "5.9.3",
+    "vitest": "5.0.3"
+  }
+}

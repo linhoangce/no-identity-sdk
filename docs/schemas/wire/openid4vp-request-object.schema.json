@@ -1,0 +1,251 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:no-identity:0.2:openid4vp-request-object",
+  "title": "no-identity/0.2 openid4vp-request-object",
+  "description": "Payload of the signed OpenID4VP request object built per service share-page view. Element paths, retention intent and document types come from the signed offer and field registry, not the agent.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "response_type",
+    "response_mode",
+    "nonce",
+    "client_id",
+    "iat",
+    "expected_origins",
+    "dcql_query",
+    "client_metadata"
+  ],
+  "properties": {
+    "response_type": {
+      "const": "vp_token"
+    },
+    "response_mode": {
+      "const": "dc_api.jwt"
+    },
+    "nonce": {
+      "description": "Fresh per page view, at least 128 bits, base64url without padding.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{22,}$"
+    },
+    "client_id": {
+      "description": "x509_hash: + base64url (no padding) SHA-256 of the DER signing certificate.",
+      "type": "string",
+      "pattern": "^x509_hash:[A-Za-z0-9_-]{43}$"
+    },
+    "iat": {
+      "type": "integer"
+    },
+    "expected_origins": {
+      "description": "Exactly the service origin: lowercase, no trailing slash.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1,
+      "items": {
+        "type": "string",
+        "format": "uri",
+        "pattern": "^https://([a-z0-9.-]+|\\[[a-f0-9:]+\\])(:[0-9]+)?$"
+      }
+    },
+    "dcql_query": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "credentials"
+      ],
+      "properties": {
+        "credentials": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "format",
+              "meta",
+              "claims"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,32}$"
+              },
+              "format": {
+                "const": "mso_mdoc"
+              },
+              "meta": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "doctype_value"
+                ],
+                "properties": {
+                  "doctype_value": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "claims": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "path",
+                    "intent_to_retain"
+                  ],
+                  "properties": {
+                    "path": {
+                      "description": "[namespace, element] from the field registry.",
+                      "type": "array",
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "intent_to_retain": {
+                      "description": "true exactly when the offer's retention_days > 0.",
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "credential_sets": {
+          "description": "One set whose options are single credential ids, so the user shares exactly one credential.",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "options"
+            ],
+            "properties": {
+              "options": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 1,
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "client_metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "jwks",
+        "vp_formats_supported",
+        "encrypted_response_enc_values_supported"
+      ],
+      "properties": {
+        "jwks": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "keys"
+          ],
+          "properties": {
+            "keys": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kty",
+                  "crv",
+                  "x",
+                  "y",
+                  "use",
+                  "alg",
+                  "kid"
+                ],
+                "properties": {
+                  "kty": {
+                    "const": "EC"
+                  },
+                  "crv": {
+                    "const": "P-256"
+                  },
+                  "x": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{43}$"
+                  },
+                  "y": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{43}$"
+                  },
+                  "use": {
+                    "const": "enc"
+                  },
+                  "alg": {
+                    "const": "ECDH-ES"
+                  },
+                  "kid": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        "vp_formats_supported": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "mso_mdoc"
+          ],
+          "properties": {
+            "mso_mdoc": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "deviceauth_alg_values",
+                "issuerauth_alg_values"
+              ],
+              "properties": {
+                "deviceauth_alg_values": {
+                  "const": [
+                    -7
+                  ]
+                },
+                "issuerauth_alg_values": {
+                  "const": [
+                    -7
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "encrypted_response_enc_values_supported": {
+          "const": ["A128GCM"]
+        },
+        "gw_rp_metadata_bytes": {
+          "description": "Optional Google relying-party metadata, base64url-encoded.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]*$"
+        }
+      }
+    }
+  }
+}

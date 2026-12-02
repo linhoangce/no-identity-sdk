@@ -1,0 +1,50 @@
+{
+  "$id": "urn:no-identity:0.2:complete-response",
+  "title": "no-identity/0.2 complete-response",
+  "description": "Implemented in the offline booking SDKs. Schema generated from the strict zod contract in @no-identity/protocol. 200 answer to complete-request: the booking locator and the registry ids of the fields the service accepted (never values).",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "txn_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{8,64}$"
+    },
+    "state": {
+      "type": "string",
+      "const": "completed"
+    },
+    "locator": {
+      "type": "string",
+      "pattern": "^[A-Z0-9]{4,12}$"
+    },
+    "identity_check": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "const": "accepted"
+        },
+        "fields": {
+          "maxItems": 32,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"
+          }
+        }
+      },
+      "required": [
+        "status",
+        "fields"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "txn_id",
+    "state",
+    "locator",
+    "identity_check"
+  ],
+  "additionalProperties": false
+}

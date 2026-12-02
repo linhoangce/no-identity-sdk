@@ -1,0 +1,217 @@
+import { runInNewContext } from "node:vm";
+import { decodeJwt } from "jose";
+import { afterEach, describe, expect, it } from "vitest";
+import { DEFAULT_FIELD_REGISTRY, FieldRegistry, MDL, publishOffer, generateSigningKey, type Clock } from "@no-identity/protocol";
+import { AgentClient, shareButton } from "@no-identity/agent";
+import { webCryptoReaderAuthSigner, type AppleWalletRequest, type RequestSigner } from "@no-identity/mdoc-request";
+import { createAnnexCAdapter, createBookingService, createOpenId4VpAdapter, MemoryTransactionStore, type BookingServiceConfig, type PresentationAdapter, type Reservation } from "../src/index.ts";
+import { fixtureWallet as googleWallet, encryptJson, type WalletMutation } from "../../mdoc-verifier/test/openid4vp-wallet.ts";
+import { crypto, synthetic } from "../../mdoc-verifier/test/synthetic.ts";
+import { certificate, fixtureWallet as appleWallet, testCa } from "./wallet.ts";
+import { assertSchema } from "./schema.ts";
+
+const ID_PASS = "com.google.wallet.idcard.1";
+const protocol = "openid4vp-v1-signed";
+const clock: Clock = {
+  now: () => new Date("2026-06-01T00:00:00Z"),
+  nowMs: () => Date.parse("2026-06-01T00:00:00Z"),
+  nowSeconds: () => Date.parse("2026-06-01T00:00:00Z") / 1000,
+};
+const observations: string[][] = [];
+afterEach(() => {
+  for (const received of observations.splice(0)) for (const value of ["SYNTHETIC given_name", "SYNTHETIC family_name"]) {
+    expect(received.join("\n")).not.toContain(value);
+  }
+});
+
+async function setup(options: { origin?: string; signer?: RequestSigner; direct?: boolean; mixed?: boolean; untrusted?: boolean; fallbackAnchors?: boolean } = {}) {
+  const origin = options.origin ?? "https://s1.synthetic.example", serviceName = "Synthetic <Ferry> & Co";
+  const registryDocument = structuredClone(DEFAULT_FIELD_REGISTRY);
+  for (const field of registryDocument.fields) {
+    if (["person.given_name", "person.family_name"].includes(field.id)) {
+      field.elements[ID_PASS] = structuredClone(field.elements[MDL]);
+      field.format = "[A-Za-z_ ]{1,100}";
+    }
+  }
+  const registry = FieldRegistry.load(registryDocument);
+  const serviceKey = await generateSigningKey(), agentKey = await generateSigningKey();
+  const source = await synthetic(), readerCa = await testCa(), issuerCa = await testCa();
+  const reader = await certificate(readerCa, "Reader");
+  const signer = options.signer ?? webCryptoReaderAuthSigner(reader.keys.privateKey, [new Uint8Array(reader.cert.rawData)]);
+  const googleAnchors = { [ID_PASS]: [new Uint8Array(source.ca.certificate.rawData)] };
+  const gw = createOpenId4VpAdapter({
+    signer, trustMode: options.direct ? "google-direct-rp" : "google-sandbox", rpMetadata: new Uint8Array([1, 2, 3]),
+    ...(options.fallbackAnchors ? {} : { trustAnchors: options.untrusted ? {} : googleAnchors }),
+  });
+  const annex = createAnnexCAdapter({ readerAuthSigner: webCryptoReaderAuthSigner(reader.keys.privateKey, [new Uint8Array(reader.cert.rawData)]) });
+  const published = await publishOffer({
+    spec: "no-identity/0.2", offer_id: "synthetic-openid-" + new URL(origin).hostname, version: 1, service: { id: origin, name: serviceName },
+    title: "Synthetic OpenID ferry", terms: { summary: "Synthetic only", date: "2029-02-01", price: { amount: "29.00", currency: "USD" } },
+    required_fields: ["person.given_name", "person.family_name"], accepted_doc_types: [ID_PASS, ...(options.mixed ? [MDL] : [])],
+    retention_days: 1, expires_at: clock.nowSeconds() + 3600,
+  }, { key: serviceKey, registry, clock });
+  const bookings: Reservation[] = [], received: string[] = [], logs: string[] = [];
+  observations.push(received, logs);
+  const config: BookingServiceConfig = {
+    serviceId: origin, serviceName, origin, currentOffer: id => id === published.offer.offer_id ? published : undefined,
+    catalogOffers: () => [published], registry, registryDocument, linkedAgentKeys: [agentKey.publicJwk],
+    presentation: options.mixed ? [gw, annex] : [gw], environment: "test",
+    // Deliberately include the Google issuer here: an explicit adapter override must not merge it.
+    trustAnchors: { ...googleAnchors, [MDL]: [new Uint8Array(issuerCa.certificate.rawData)] },
+    store: new MemoryTransactionStore(),
+    sink: { async reserve(r) { bookings.push(r); }, async lookup(key) { return bookings.some(b => b.reservation_key === key); } },
+    clock, shareTtlSeconds: 900, continuationTtlSeconds: 900, log: event => { logs.push(JSON.stringify(event)); },
+  };
+  const app = createBookingService(config);
+  const client = new AgentClient({
+    serviceId: origin, serviceKeys: [serviceKey.publicJwk], registry: registryDocument, agentKey, clock,
+    fetchImpl: async (input, init) => {
+      const response = await app.request(String(input), init as RequestInit);
+      received.push(await response.clone().text());
+      return response;
+    },
+  });
+  async function create() {
+    const created = await client.authorizeAndCreate((await client.listOffers()).offers[0]!, { passengerRef: "opaque-ref" });
+    return { ...created, url: shareButton(created)!.url };
+  }
+  async function page(url: string) {
+    const response = await app.request(url);
+    expect(response.status).toBe(200);
+    const markup = await response.text();
+    const requests = JSON.parse(markup.match(/<script id="wallet-request" type="application\/json" nonce="[^"]+">(.*?)<\/script>/s)![1]!) as { protocol: string; data: { request: string } }[];
+    assertSchema("openid4vp-request-object", decodeJwt(requests[0]!.data.request));
+    return { markup, requests, jar: requests[0]!.data.request };
+  }
+  async function answer(jar: string, mutation: WalletMutation = {}) {
+    const wallet = await googleWallet(source, jar, origin, mutation);
+    return { protocol, data: wallet.data };
+  }
+  async function submit(url: string, body: unknown) {
+    return app.request(url + "/response", { method: "POST", headers: { Origin: origin, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  }
+  async function rejected(url: string, body: unknown, txn: string) {
+    const response = await submit(url, body);
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ error: "invalid_response" });
+    expect((await client.status(txn)).state).toBe("awaiting_approval");
+    expect(bookings).toEqual([]);
+  }
+  return { origin, source, signer, config, gw, annex, app, client, bookings, received, logs, create, page, answer, submit, rejected, apple: await appleWallet(readerCa, issuerCa) };
+}
+
+describe("[SYN] OpenID4VP service adapter", () => {
+  it("books through the unchanged agent SDK with the sandbox banner and only required fields", async () => {
+    const h = await setup(), created = await h.create(), view = await h.page(created.url);
+    expect(view.requests.map(r => r.protocol)).toEqual([protocol]);
+    const notice = 'Test mode: Google Wallet will show &quot;TEST USE ONLY Sandbox RP&quot;, Google&#39;s shared test requester. It is not Synthetic &lt;Ferry&gt; &amp; Co and does not mean Synthetic &lt;Ferry&gt; &amp; Co is approved by Google.';
+    expect(view.markup).toContain('<p role="note" class="presentation-notice">' + notice + "</p>");
+    expect(view.markup.indexOf(notice)).toBeLessThan(view.markup.indexOf('<button id="continue">'));
+    const submission = await h.answer(view.jar);
+    assertSchema("share-response-submission", submission);
+    expect((await h.submit(created.url, submission)).status).toBe(200);
+    expect((await h.client.advance(created.txn_id)).state).toBe("completed");
+    expect(h.bookings).toHaveLength(1);
+    expect(h.bookings[0]!.passenger).toEqual({ "person.given_name": "SYNTHETIC given_name", "person.family_name": "SYNTHETIC family_name" });
+    expect(h.config.store.transaction(t => t.identities.get(created.txn_id))).toEqual(h.bookings[0]!.passenger);
+  });
+
+  it("keeps mixed request order and completes with the Apple fixture", async () => {
+    const h = await setup({ mixed: true }), created = await h.create(), view = await h.page(created.url);
+    expect(view.requests.map(r => r.protocol)).toEqual([protocol, "org-iso-mdoc"]);
+    const submission = await h.apple(view.requests[1] as unknown as AppleWalletRequest["digital"], h.origin, {
+      docType: MDL, values: { given_name: "SYNTHETIC given_name", family_name: "SYNTHETIC family_name" },
+    });
+    assertSchema("share-response-submission", submission);
+    expect((await h.submit(created.url, submission)).status).toBe(200);
+    expect((await h.client.advance(created.txn_id)).state).toBe("completed");
+    expect(h.bookings).toHaveLength(1);
+  });
+
+  it("binds responses to separate services even with the same sandbox signer (A5)", async () => {
+    const s1 = await setup(), s2 = await setup({ origin: "https://s2.synthetic.example", signer: s1.signer });
+    const c1 = await s1.create(), c2 = await s2.create();
+    const v1 = await s1.page(c1.url), v2 = await s2.page(c2.url);
+    await s2.rejected(c2.url, await s1.answer(v1.jar), c2.txn_id);
+    await s1.rejected(c1.url, await s2.answer(v2.jar), c1.txn_id);
+    // Correct encryption key/nonce but wrong origin isolates transcript binding from decryption failure.
+    await s2.rejected(c2.url, await s2.answer(v2.jar, { origin: s1.origin }), c2.txn_id);
+    await s1.rejected(c1.url, await s1.answer(v1.jar, { origin: s2.origin }), c1.txn_id);
+  });
+
+  it("rejects an earlier view after a newer view", async () => {
+    const h = await setup(), created = await h.create(), old = await h.page(created.url);
+    const submission = await h.answer(old.jar);
+    const latest = await h.page(created.url);
+    await h.rejected(created.url, submission, created.txn_id);
+    expect((await h.submit(created.url, await h.answer(latest.jar))).status).toBe(200);
+  });
+
+  it.each(["nonce", "thumbprint", "encryption key", "protocol", "issuer"] as const)("rejects wrong %s", async reason => {
+    const h = await setup({ untrusted: reason === "issuer" }), created = await h.create(), view = await h.page(created.url);
+    let submission = await h.answer(view.jar, reason === "nonce" ? { nonce: "wrong-nonce" } : reason === "thumbprint" ? { jwkThumbprint: new Uint8Array(32) } : {});
+    if (reason === "encryption key") {
+      const wallet = await googleWallet(h.source, view.jar, h.origin);
+      const wrongKey = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, false, ["deriveBits"]);
+      submission = { protocol, data: { response: await encryptJson(wallet.json, { ...await crypto.subtle.exportKey("jwk", wrongKey.publicKey), kid: wallet.jwk.kid }) } };
+    }
+    if (reason === "protocol") submission.protocol = "org-iso-mdoc";
+    await h.rejected(created.url, submission, created.txn_id);
+  });
+
+  it("uses shared anchors only when no adapter override is supplied", async () => {
+    const h = await setup({ fallbackAnchors: true }), created = await h.create(), view = await h.page(created.url);
+    expect((await h.submit(created.url, await h.answer(view.jar))).status).toBe(200);
+  });
+
+  it("refuses production sandbox and leaves direct-RP notices unset", async () => {
+    const sandbox = await setup();
+    expect(() => createBookingService({ ...sandbox.config, environment: "production" })).toThrow("invalid service configuration");
+    const direct = await setup({ direct: true }), created = await direct.create(), view = await direct.page(created.url);
+    expect(direct.gw.testOnly).toBeUndefined();
+    expect(direct.gw.pageNotice).toBeUndefined();
+    expect(view.markup).not.toContain('role="note"');
+    expect(() => createBookingService({ ...direct.config, environment: "production" })).not.toThrow();
+  });
+
+  it("escapes and renders every adapter notice", async () => {
+    const h = await setup();
+    const extra: PresentationAdapter = { ...h.annex, pageNotice: () => "<script>not executable</script>" };
+    const app = createBookingService({ ...h.config, presentation: [h.gw, extra] });
+    const created = await h.create();
+    const markup = await (await app.request(created.url)).text();
+    expect(markup.match(/role="note"/g)).toHaveLength(2);
+    expect(markup).toContain("&lt;script&gt;not executable&lt;/script&gt;");
+  });
+});
+
+describe("[SYN] share-page script failure handling (no real browser)", () => {
+  it.each(["no credentials", "no get", "no DigitalCredential", "NotSupportedError", "AbortError", "success"])("%s posts only on success", async reason => {
+    const h = await setup(), created = await h.create(), view = await h.page(created.url);
+    const script = [...view.markup.matchAll(/<script nonce="[^"]+">([\s\S]*?)<\/script>/g)][0]![1]!;
+    let click!: () => Promise<void>, gets = 0, posts = 0;
+    const elements = {
+      continue: { disabled: false, addEventListener: (_: string, handler: typeof click) => { click = handler; } },
+      result: { textContent: "" }, "wallet-request": { textContent: JSON.stringify(view.requests) },
+    };
+    const data = await h.answer(view.jar);
+    const get = async () => {
+      gets++;
+      if (reason !== "success") throw { name: reason };
+      return data;
+    };
+    runInNewContext(script, {
+      document: { getElementById: (id: keyof typeof elements) => elements[id] },
+      navigator: reason === "no credentials" ? {} : { credentials: reason === "no get" ? {} : { get } },
+      window: reason === "no DigitalCredential" ? {} : { DigitalCredential: class {} },
+      location: { pathname: new URL(created.url).pathname },
+      fetch: async (_: string, init: { body: string }) => { posts++; expect(JSON.parse(init.body)).toEqual(data); return { ok: true }; },
+    });
+    await click();
+    expect(elements.continue.disabled).toBe(false);
+    expect(posts).toBe(reason === "success" ? 1 : 0);
+    expect(gets).toBe(reason.startsWith("no ") ? 0 : 1);
+    expect(elements.result.textContent).toBe(reason === "success" ? "Identity accepted. Return to your agent." : reason === "AbortError" ? "Unable to accept identity." : "Not available in this browser.");
+    expect(h.bookings).toEqual([]);
+  });
+});

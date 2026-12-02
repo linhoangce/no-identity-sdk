@@ -1,0 +1,36 @@
+# Roadmap
+
+These are known gaps, roughly in order of how much they block real use. None has an owner or a date. If you want to take one on, open an issue first so the design can be agreed before you write code.
+
+## Real-wallet verification
+
+No wallet has been tested. Each profile needs someone with the right device and relying-party access to run it and report what happens. See [Testing with a real wallet](wallet-testing.md).
+
+- ISO 18013-7 Annex C with Apple Wallet and Safari.
+- Signed OpenID4VP with Google Wallet, sandbox first.
+- The share page in real browsers, same device and cross device.
+- The field mappings in the default registry against real credentials.
+
+## Async durable store
+
+`TransactionStore` is synchronous and the only implementation keeps state in memory in one process. A provider cannot run more than one instance or survive a restart. The interface needs to support a database while keeping the guarantees the tests rely on: serializable transactions, rollback on error and no double booking.
+
+## Agent linking flow
+
+A provider is configured with a fixed list of agent public keys. There is no way for a traveler to link a new agent to a provider, or to revoke one. This needs a protocol design, including how the provider knows the traveler agreed.
+
+## Agent state persistence
+
+`AgentClient` keeps in-flight transactions in memory. After a restart it cannot continue or safely retry a booking it started.
+
+## Issuer revocation checking
+
+The verifier checks the issuer certificate chain and validity dates. It does not check whether an issuer or document signer certificate has been revoked.
+
+## MCP tool wrapper
+
+Expose the agent client as Model Context Protocol tools so an LLM-based agent can use it without custom TypeScript. The design has to keep the rule that a human approves the exact offer before the agent authorizes it.
+
+## Reusable synthetic wallet
+
+The synthetic wallet lives in the test folders of `booking-provider` and `mdoc-verifier`, and the demo imports it from there. It should become its own testing package so integrators can use it in their tests.

@@ -1,0 +1,101 @@
+{
+  "$id": "urn:no-identity:0.2:catalog-response",
+  "title": "no-identity/0.2 catalog-response",
+  "description": "Implemented in the offline booking SDKs. Schema generated from the strict zod contract in @no-identity/protocol. GET {service}/no-identity/v1/offers: the service's current published offers. Agents trust only each entry's signed jws (readOffer against the pinned service key) and require registry.sha256 to equal their pinned registry.",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "spec": {
+      "type": "string",
+      "const": "no-identity/0.2"
+    },
+    "service": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uri"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "registry": {
+      "type": "object",
+      "properties": {
+        "registry": {
+          "type": "string",
+          "const": "no-identity/0.2-fields"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{43}$"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "registry",
+        "version",
+        "sha256"
+      ],
+      "additionalProperties": false
+    },
+    "offers": {
+      "maxItems": 200,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "offer_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._-]{1,64}$"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "offer_sha256": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{43}$"
+          },
+          "jws": {
+            "type": "string",
+            "maxLength": 16384,
+            "pattern": "^[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+$"
+          }
+        },
+        "required": [
+          "offer_id",
+          "version",
+          "offer_sha256",
+          "jws"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "spec",
+    "service",
+    "registry",
+    "offers"
+  ],
+  "additionalProperties": false
+}

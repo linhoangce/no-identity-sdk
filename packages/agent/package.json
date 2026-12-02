@@ -1,0 +1,49 @@
+{
+  "name": "@no-identity/agent",
+  "version": "0.2.0-preview.0",
+  "description": "Personal-agent SDK for the No Identity booking protocol: verify signed offers, authorize one booking and follow it to completion without receiving identity values.",
+  "license": "Apache-2.0",
+  "keywords": [
+    "no-identity",
+    "booking",
+    "digital-identity",
+    "wallet",
+    "ai-agent",
+    "personal-agent"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/linhoangce/no-identity-sdk.git",
+    "directory": "packages/agent"
+  },
+  "homepage": "https://github.com/linhoangce/no-identity-sdk#readme",
+  "bugs": {
+    "url": "https://github.com/linhoangce/no-identity-sdk/issues"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/agent.d.ts",
+      "default": "./dist/agent.js"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "test": "vitest run --config vitest.config.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "build": "tsc -p tsconfig.build.json"
+  },
+  "dependencies": {
+    "@no-identity/protocol": "workspace:*",
+    "jose": "6.2.12",
+    "zod": "4.6.7"
+  }
+}

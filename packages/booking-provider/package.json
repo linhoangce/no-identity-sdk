@@ -1,0 +1,62 @@
+{
+  "name": "@no-identity/booking-provider",
+  "version": "0.2.0-preview.0",
+  "description": "Booking-provider SDK for the No Identity booking protocol: a Hono service that publishes signed offers, receives wallet identity directly and completes authorized bookings.",
+  "license": "Apache-2.0",
+  "keywords": [
+    "no-identity",
+    "booking",
+    "digital-identity",
+    "wallet",
+    "hono",
+    "verifier",
+    "relying-party"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/linhoangce/no-identity-sdk.git",
+    "directory": "packages/booking-provider"
+  },
+  "homepage": "https://github.com/linhoangce/no-identity-sdk#readme",
+  "bugs": {
+    "url": "https://github.com/linhoangce/no-identity-sdk/issues"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "example": "tsx examples/local-booking.ts",
+    "test": "vitest run --config vitest.config.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "build": "tsc -p tsconfig.build.json"
+  },
+  "dependencies": {
+    "@no-identity/mdoc-request": "workspace:*",
+    "@no-identity/mdoc-verifier": "workspace:*",
+    "@no-identity/protocol": "workspace:*",
+    "hono": "4.13.20",
+    "jose": "6.2.12"
+  },
+  "devDependencies": {
+    "@no-identity/agent": "workspace:*",
+    "@types/node": "24.10.1",
+    "@peculiar/x509": "2.1.0",
+    "reflect-metadata": "0.2.2",
+    "cbor-x": "1.6.9",
+    "typescript": "5.9.3",
+    "vitest": "5.0.3"
+  }
+}

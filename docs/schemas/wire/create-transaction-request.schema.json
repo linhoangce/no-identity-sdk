@@ -1,0 +1,18 @@
+{
+  "$id": "urn:no-identity:0.2:create-transaction-request",
+  "title": "no-identity/0.2 create-transaction-request",
+  "description": "Implemented in the offline booking SDKs. Schema generated from the strict zod contract in @no-identity/protocol. POST {service}/no-identity/v1/transactions with an agent proof by the key that signed the intent. A business agent may relay it unchanged; the service derives offer, fields and recipient from the intent and its own catalog only.",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "booking_intent": {
+      "type": "string",
+      "maxLength": 16384,
+      "pattern": "^[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+$"
+    }
+  },
+  "required": [
+    "booking_intent"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,30 @@
+{
+  "name": "@no-identity/demo",
+  "private": true,
+  "license": "Apache-2.0",
+  "version": "0.0.0",
+  "type": "module",
+  "description": "Runnable booking provider server, agent CLI and synthetic wallet for trying the No Identity flow over real HTTP.",
+  "scripts": {
+    "init": "tsx src/init.ts",
+    "provider": "tsx src/provider.ts",
+    "agent": "tsx src/agent.ts",
+    "wallet": "tsx src/wallet.ts",
+    "e2e": "tsx src/e2e.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@hono/node-server": "2.1.11",
+    "@no-identity/agent": "workspace:*",
+    "@no-identity/booking-provider": "workspace:*",
+    "@no-identity/protocol": "workspace:*",
+    "@peculiar/x509": "2.1.0",
+    "hono": "4.13.20",
+    "reflect-metadata": "0.2.2"
+  },
+  "devDependencies": {
+    "@types/node": "24.10.1",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3"
+  }
+}

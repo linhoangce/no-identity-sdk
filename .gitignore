@@ -1,0 +1,10 @@
+node_modules/
+dist/
+coverage/
+.demo/
+*.tgz
+.env*
+*.key
+*.pem
+*.pfx
+*.p12

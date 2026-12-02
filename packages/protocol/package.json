@@ -1,0 +1,49 @@
+{
+  "name": "@no-identity/protocol",
+  "version": "0.2.0-preview.0",
+  "description": "Shared contract of the No Identity booking protocol: signed offers, booking intents, the identity field registry, agent request proofs and wire schemas.",
+  "license": "Apache-2.0",
+  "keywords": [
+    "no-identity",
+    "booking",
+    "digital-identity",
+    "wallet",
+    "jws",
+    "protocol"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/linhoangce/no-identity-sdk.git",
+    "directory": "packages/protocol"
+  },
+  "homepage": "https://github.com/linhoangce/no-identity-sdk#readme",
+  "bugs": {
+    "url": "https://github.com/linhoangce/no-identity-sdk/issues"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "test": "vitest run --config vitest.config.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "schemas": "tsx tools/schemas.ts",
+    "build": "tsc -p tsconfig.build.json"
+  },
+  "dependencies": {
+    "jose": "6.2.12",
+    "zod": "4.6.7"
+  }
+}

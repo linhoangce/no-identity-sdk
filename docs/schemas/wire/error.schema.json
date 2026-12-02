@@ -1,0 +1,30 @@
+{
+  "$id": "urn:no-identity:0.2:error",
+  "title": "no-identity/0.2 error",
+  "description": "Implemented in the offline booking SDKs. Schema generated from the strict zod contract in @no-identity/protocol. Error body. Intent codes come from verifyBookingIntent. 409 offer_changed on complete means the user must authorize the new offer.",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "error": {
+      "type": "string",
+      "enum": [
+        "agent_not_linked",
+        "offer_unknown",
+        "offer_changed",
+        "offer_expired",
+        "lifetime_too_long",
+        "replayed",
+        "intent_invalid",
+        "not_found",
+        "conflict",
+        "invalid_request",
+        "invalid_response",
+        "rate_limited"
+      ]
+    }
+  },
+  "required": [
+    "error"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,106 @@
+{
+  "$id": "urn:no-identity:0.2:transaction-status",
+  "title": "no-identity/0.2 transaction-status",
+  "description": "Implemented in the offline booking SDKs. Schema generated from the strict zod contract in @no-identity/protocol. GET {service}/no-identity/v1/transactions/{txn_id} for the creating agent. Field ids and labels, never values. share only while awaiting_approval (same origin as the service); continuation only while identity_accepted; locator only when completed.",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "txn_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{8,64}$"
+    },
+    "state": {
+      "type": "string",
+      "enum": [
+        "awaiting_approval",
+        "identity_accepted",
+        "completing",
+        "completed",
+        "declined",
+        "expired",
+        "cancelled",
+        "failed",
+        "outcome_unknown",
+        "authorization_required"
+      ]
+    },
+    "offer_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._-]{1,64}$"
+    },
+    "offer_version": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "offer_sha256": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{43}$"
+    },
+    "fields": {
+      "maxItems": 32,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          }
+        },
+        "required": [
+          "id",
+          "label"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "share": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "expires_at": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "url",
+        "label",
+        "expires_at"
+      ],
+      "additionalProperties": false
+    },
+    "continuation": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{16,128}$"
+    },
+    "locator": {
+      "type": "string",
+      "pattern": "^[A-Z0-9]{4,12}$"
+    }
+  },
+  "required": [
+    "txn_id",
+    "state",
+    "offer_id",
+    "offer_version",
+    "offer_sha256",
+    "fields"
+  ],
+  "additionalProperties": false
+}

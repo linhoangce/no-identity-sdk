@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:no-identity:0.2:share-response-submission",
+  "title": "no-identity/0.2 share-response-submission",
+  "description": "Share-page Digital Credentials API result. The service only accepts a configured protocol offered on the current page view. The presentation goes directly to the service, never to or through the agent.",
+  "oneOf": [
+    {
+      "title": "gw-openid4vp-mdoc",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol",
+        "data"
+      ],
+      "properties": {
+        "protocol": {
+          "const": "openid4vp-v1-signed"
+        },
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "response"
+          ],
+          "properties": {
+            "response": {
+              "description": "Compact JWE (ECDH-ES), encrypted to the page view's client_metadata.jwks key.",
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]*\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+$",
+              "maxLength": 200000
+            }
+          }
+        }
+      }
+    },
+    {
+      "title": "apple-annexc-mdoc",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol",
+        "data"
+      ],
+      "properties": {
+        "protocol": {
+          "const": "org-iso-mdoc"
+        },
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "response"
+          ],
+          "properties": {
+            "response": {
+              "description": "base64url HPKE ciphertext (ISO/IEC 18013-7 Annex C).",
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "maxLength": 200000
+            }
+          }
+        }
+      }
+    }
+  ]
+}

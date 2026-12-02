@@ -1,0 +1,22 @@
+{
+  "$id": "urn:no-identity:0.2:complete-request",
+  "title": "no-identity/0.2 complete-request",
+  "description": "Implemented in the offline booking SDKs. Schema generated from the strict zod contract in @no-identity/protocol. POST {service}/no-identity/v1/transactions/{txn_id}/complete with an agent proof. The service books only if the booking intent's offer hash still equals the current offer.",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "continuation": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{16,128}$"
+    },
+    "idempotency_key": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{16,64}$"
+    }
+  },
+  "required": [
+    "continuation",
+    "idempotency_key"
+  ],
+  "additionalProperties": false
+}
