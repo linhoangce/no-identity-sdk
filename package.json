@@ -21,7 +21,7 @@
     "demo:e2e": "node scripts/pnpm.mjs --filter @no-identity/demo run e2e"
   },
   "devDependencies": {
-    "@types/node": "24.10.1",
+    "@types/node": "26.6.11",
     "tsx": "4.23.15",
     "typescript": "5.9.3",
     "vitest": "5.0.3"
