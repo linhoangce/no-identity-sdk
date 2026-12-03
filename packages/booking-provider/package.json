@@ -48,7 +48,7 @@
     "@no-identity/mdoc-verifier": "workspace:*",
     "@no-identity/protocol": "workspace:*",
     "hono": "4.13.20",
-    "jose": "6.2.12"
+    "jose": "6.2.18"
   },
   "devDependencies": {
     "@no-identity/agent": "workspace:*",

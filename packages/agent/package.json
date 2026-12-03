@@ -43,7 +43,7 @@
   },
   "dependencies": {
     "@no-identity/protocol": "workspace:*",
-    "jose": "6.2.12",
+    "jose": "6.2.18",
     "zod": "4.6.7"
   }
 }
