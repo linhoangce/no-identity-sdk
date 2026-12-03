@@ -48,7 +48,7 @@
     "@no-identity/mdoc-verifier": "workspace:*",
     "@no-identity/protocol": "workspace:*",
     "cbor-x": "1.6.9",
-    "jose": "6.2.12"
+    "jose": "6.2.18"
   },
   "devDependencies": {
     "@types/node": "24.10.1",
