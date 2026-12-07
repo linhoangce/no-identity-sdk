@@ -19,7 +19,7 @@
     "@no-identity/booking-provider": "workspace:*",
     "@no-identity/protocol": "workspace:*",
     "@peculiar/x509": "2.1.0",
-    "hono": "4.13.20",
+    "hono": "4.13.22",
     "reflect-metadata": "0.2.2"
   },
   "devDependencies": {

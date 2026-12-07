@@ -48,13 +48,13 @@
     "@no-identity/mdoc-verifier": "workspace:*",
     "@no-identity/protocol": "workspace:*",
     "cbor-x": "1.6.9",
-    "jose": "6.2.12"
+    "jose": "6.2.18"
   },
   "devDependencies": {
     "@types/node": "24.10.1",
     "@peculiar/x509": "2.1.0",
     "reflect-metadata": "0.2.2",
     "typescript": "5.9.3",
-    "vitest": "5.0.3"
+    "vitest": "5.1.2"
   }
 }
