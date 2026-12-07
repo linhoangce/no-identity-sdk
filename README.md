@@ -97,6 +97,7 @@ It writes five tarballs to `artifacts/` and a consumer project to `consumer/`, w
 - **Wallet testing.** If you have an Android phone with Google Wallet, an iPhone with an ID in Apple Wallet, or relying-party access with either, [Testing with a real wallet](docs/wallet-testing.md) explains how to run the demo provider against it and what to report.
 - **Roadmap items.** The [roadmap](docs/roadmap.md) lists what is missing, including a durable store, an agent linking flow and an MCP tool wrapper.
 - **Everything else.** See [Contributing](CONTRIBUTING.md).
+- **Funding.** You can support the project through [GitHub Sponsors](https://github.com/sponsors/linhoangce).
 
 ## Documentation
 
