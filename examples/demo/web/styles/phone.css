@@ -1,0 +1,123 @@
+/* The phone: frame, status bar, Dynamic Island, home indicator and the sheets that slide over the app. */
+
+.phone-column {
+  flex: none;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.phone-fit {
+  --phone-scale: 1;
+  flex: none;
+  width: calc(414px * var(--phone-scale));
+  height: calc(868px * var(--phone-scale));
+}
+.phone-caption { max-width: 320px; font-size: 12px; line-height: 1.35; text-align: center; color: var(--muted); }
+
+.phone {
+  position: relative;
+  width: 414px;
+  height: 868px;
+  padding: 12px;
+  border-radius: 67px;
+  background: linear-gradient(145deg, #3a3a40, #101012 28%, #060607 72%, #2a2a2f);
+  box-shadow:
+    inset 0 0 0 1.5px #5d5d66,
+    inset 0 0 0 5px #09090a,
+    0 44px 70px -34px rgba(15, 23, 42, .6),
+    0 20px 34px -20px rgba(15, 23, 42, .45);
+  transform: scale(var(--phone-scale));
+  transform-origin: 0 0;
+}
+/* Side buttons: volume on the left, power on the right. */
+.phone::before, .phone::after {
+  content: "";
+  position: absolute;
+  width: 4px;
+  background: linear-gradient(90deg, #17171a, #3a3a40);
+}
+.phone::before { left: -3px; top: 196px; height: 58px; border-radius: 3px 0 0 3px; box-shadow: 0 74px 0 #232327; }
+.phone::after { right: -3px; top: 250px; height: 96px; border-radius: 0 3px 3px 0; transform: scaleX(-1); }
+
+.phone-screen {
+  position: relative;
+  width: 390px;
+  height: 844px;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 55px;
+  background: #000;
+  font-family: var(--font);
+  -webkit-tap-highlight-color: transparent;
+}
+.phone-screen button { -webkit-appearance: none; appearance: none; }
+
+.statusbar {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 40;
+  height: 54px;
+  padding: 19px 30px 0 52px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  color: #000;
+  pointer-events: none;
+}
+.statusbar-time { font-size: 17px; font-weight: 600; line-height: 22px; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.statusbar-icons { display: flex; align-items: center; gap: 6px; height: 22px; }
+.island {
+  position: absolute;
+  top: 11px;
+  left: 50%;
+  width: 124px;
+  height: 36px;
+  margin-left: -62px;
+  border-radius: 20px;
+  background: #000;
+}
+.island::after {
+  content: "";
+  position: absolute;
+  right: 14px;
+  top: 12px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #2b3350, #0a0c14 60%);
+}
+.home-indicator {
+  position: absolute;
+  z-index: 45;
+  left: 50%;
+  bottom: 8px;
+  width: 136px;
+  height: 5px;
+  margin-left: -68px;
+  border-radius: 3px;
+  background: #0b0b0f;
+  pointer-events: none;
+}
+
+.sheet {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 20;
+  visibility: hidden;
+  transform: translateY(103%);
+  transition: transform .52s var(--spring), visibility 0s linear .52s;
+  will-change: transform;
+}
+.sheet.open { visibility: visible; transform: none; transition: transform .52s var(--spring), visibility 0s; }
+.backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 29;
+  opacity: 0;
+  pointer-events: none;
+  background: rgba(0, 0, 0, .44);
+  transition: opacity .38s ease;
+}
+.backdrop.open { opacity: 1; pointer-events: auto; }

@@ -11,16 +11,17 @@ const repoRoot = fileURLToPath(new URL("../../..", import.meta.url));
 const invokedFrom = process.env.INIT_CWD ?? process.cwd();
 
 export const DEFAULT_ORIGIN = "http://localhost:8787";
+export const SERVICE_NAME = "Pacific Air";
 export const stateDir = resolve(invokedFrom, process.env.NO_IDENTITY_DEMO_DIR ?? join(repoRoot, ".demo"));
 export const statePath = (name: string) => join(stateDir, name);
 export const userPath = (path: string) => resolve(invokedFrom, path);
 
 /** The values the synthetic wallet discloses, keyed by mdoc element name. */
 export const WALLET_VALUES: Record<string, string> = {
-  given_name: "Demo Givenname",
-  family_name: "Demo Familyname",
-  given_name_unicode: "Demo Givenname",
-  family_name_unicode: "Demo Familyname",
+  given_name: "Jordan",
+  family_name: "Whitfield",
+  given_name_unicode: "Jordan",
+  family_name_unicode: "Whitfield",
   birth_date: "1990-01-01",
   nationality: "CA",
   document_number: "SYN123456",

@@ -3,8 +3,8 @@
 import { existsSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { exportPrivateJwk, generateSigningKey } from "@no-identity/protocol";
-import { pem, stateDir, statePath, writeState } from "./shared.ts";
-import { certificate, crypto, saveCa, testCa } from "./synthetic-wallet.ts";
+import { SERVICE_NAME, pem, stateDir, statePath, writeState } from "./shared.ts";
+import { crypto, readerCertificate, saveCa, testCa } from "./synthetic-wallet.ts";
 
 const { values } = parseArgs({ options: { force: { type: "boolean", default: false }, help: { type: "boolean", default: false } } });
 if (values.help) {
@@ -31,7 +31,7 @@ for (const name of ["provider-key", "agent-key"]) {
   writeState(`${name}.public.json`, `${JSON.stringify(key.publicJwk, null, 2)}\n`);
 }
 const readerCa = await testCa(), issuerCa = await testCa();
-const reader = await certificate(readerCa, "Reader");
+const reader = await readerCertificate(readerCa, SERVICE_NAME);
 await saveCa("reader-ca", readerCa);
 await saveCa("issuer-ca", issuerCa);
 writeState("reader-key.pem", pem("PRIVATE KEY", await crypto.subtle.exportKey("pkcs8", reader.keys.privateKey)));

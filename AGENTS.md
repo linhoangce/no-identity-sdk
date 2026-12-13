@@ -14,6 +14,7 @@ pnpm test           # builds first
 pnpm example
 pnpm test:packages
 pnpm demo:e2e
+pnpm demo:web       # local web demo; run pnpm demo:init once first
 pnpm schemas        # after changing a zod schema; commit the regenerated files
 ```
 

@@ -18,6 +18,7 @@
     "demo:provider": "node scripts/pnpm.mjs --filter @no-identity/demo run provider",
     "demo:agent": "node scripts/pnpm.mjs --filter @no-identity/demo run agent",
     "demo:wallet": "node scripts/pnpm.mjs --filter @no-identity/demo run wallet",
+    "demo:web": "node scripts/pnpm.mjs --filter @no-identity/demo run web",
     "demo:e2e": "node scripts/pnpm.mjs --filter @no-identity/demo run e2e"
   },
   "devDependencies": {

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `pnpm demo:web`: a local web demo with a phone screen (agent chat, provider share page, simulated wallet consent sheet) next to a live view of every request between traveler, agent, provider and wallet. The wallet screen is a simulation backed by the synthetic wallet.
+
 ## 0.2.0-preview.0
 
 First public preview. Not published to npm.

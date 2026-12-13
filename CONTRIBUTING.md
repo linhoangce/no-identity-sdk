@@ -27,7 +27,8 @@ pnpm build
 | `pnpm test` | Builds, then runs every package's tests. |
 | `pnpm example` | Runs one in-process booking with synthetic credentials. |
 | `pnpm test:packages` | Packs the packages and runs the walkthrough from the tarballs. |
-| `pnpm demo:e2e` | Runs the provider, agent and synthetic wallet over HTTP. |
+| `pnpm demo:e2e` | Runs the provider, agent and synthetic wallet over HTTP, then the web demo's flow. |
+| `pnpm demo:web` | Serves the web demo: a phone screen and a live view of every request. Needs `pnpm demo:init` once. |
 | `pnpm schemas` | Regenerates the JSON Schemas in `docs/schemas/`. |
 
 ## Where things are
@@ -39,6 +40,7 @@ pnpm build
 | `packages/booking-provider` | The provider service, presentation adapters and store interfaces. |
 | `packages/mdoc-request`, `packages/mdoc-verifier` | Wallet request builders and response verification. |
 | `examples/demo` | Provider server, agent CLI and synthetic wallet. |
+| `examples/demo/web` | The page served by `pnpm demo:web`: plain HTML, CSS and ES modules, type-checked by `pnpm typecheck`. |
 | `docs/schemas` | JSON Schemas. Files generated from the zod schemas are checked by a test; edit the zod schema and run `pnpm schemas`. |
 
 Tests live in each package's `test/` folder. `packages/booking-provider/test/two-service.test.ts` runs the agent against two providers with both wallet profiles and is the best place to see the whole flow. Tests scan everything the agent receives for identity values; keep that property when you add a flow.

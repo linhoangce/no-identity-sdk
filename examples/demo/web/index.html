@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<title>No Identity SDK demo</title>
+<link rel="stylesheet" href="/playground/styles/base.css">
+<link rel="stylesheet" href="/playground/styles/phone.css">
+<link rel="stylesheet" href="/playground/styles/agent.css">
+<link rel="stylesheet" href="/playground/styles/wallet.css">
+<link rel="stylesheet" href="/playground/styles/trace.css">
+<script type="module" src="/playground/app.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <p class="topbar-title"><strong>No Identity SDK demo</strong><span class="topbar-tag">Synthetic data only</span></p>
+  <div class="topbar-actions">
+    <span class="topbar-profile" id="profile"></span>
+    <button type="button" class="topbar-reset" id="reset">Reset</button>
+  </div>
+</header>
+<p class="banner" id="banner" role="alert" hidden></p>
+
+<main class="stage" id="stage">
+  <section class="phone-column" id="phone-column" aria-label="Phone">
+    <div class="phone-fit" id="phone-fit">
+      <div class="phone">
+        <div class="phone-screen" id="screen">
+          <div class="statusbar" aria-hidden="true">
+            <span class="statusbar-time" id="clock">9:41</span>
+            <span class="island"></span>
+            <span class="statusbar-icons">
+              <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+              <svg width="17" height="12" viewBox="0 0 17 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1.5 4.2a10 10 0 0 1 14 0"/><path d="M4.2 7a6.2 6.2 0 0 1 8.6 0"/><circle cx="8.5" cy="10" r="1.2" fill="currentColor" stroke="none"/></svg>
+              <svg width="27" height="13" viewBox="0 0 27 13" fill="none"><rect x=".5" y=".5" width="22" height="12" rx="3.8" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="19" height="9" rx="2.4" fill="currentColor"/><path d="M24.5 4.5v4a2 2 0 0 0 1.5-2 2 2 0 0 0-1.5-2z" fill="currentColor" opacity=".45"/></svg>
+            </span>
+          </div>
+
+          <div class="agent-app" id="agent-app">
+            <header class="agent-head">
+              <span class="avatar" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.2 6.1a2 2 0 0 0 1.2 1.2l6.1 2.2-6.1 2.2a2 2 0 0 0-1.2 1.2L12 21.5l-2.2-6.1a2 2 0 0 0-1.2-1.2L2.5 12l6.1-2.2a2 2 0 0 0 1.2-1.2z"/></svg></span>
+              <div class="agent-id">
+                <strong id="agent-name">Ari</strong>
+                <span class="agent-status" id="agent-status" role="status">Ready</span>
+              </div>
+            </header>
+            <div class="chat" id="chat" role="log" aria-label="Conversation with Ari"></div>
+            <div class="chips" id="chips"></div>
+            <form class="composer" id="composer">
+              <input id="message" type="text" placeholder="Message Ari" aria-label="Message Ari" autocomplete="off" maxlength="200" enterkeyhint="send">
+              <button type="submit" class="send" id="send" aria-label="Send" disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19.5V5M5.5 11.5L12 5l6.5 6.5"/></svg></button>
+            </form>
+          </div>
+
+          <section class="sheet browser" id="browser" aria-label="In-app browser" inert>
+            <div class="browser-bar">
+              <button type="button" class="browser-done" id="browser-done">Done</button>
+              <span class="browser-address"><svg width="11" height="13" viewBox="0 0 11 13" fill="currentColor" aria-hidden="true"><path d="M2.3 5V3.7a3.2 3.2 0 0 1 6.4 0V5h.4A1.4 1.4 0 0 1 10.5 6.4v4.7a1.4 1.4 0 0 1-1.4 1.4H1.9a1.4 1.4 0 0 1-1.4-1.4V6.4A1.4 1.4 0 0 1 1.9 5zm1.4 0h3.6V3.7a1.8 1.8 0 0 0-3.6 0z"/></svg><span id="browser-host"></span></span>
+            </div>
+            <div class="browser-progress" id="browser-progress"></div>
+            <div class="browser-page" id="browser-page"></div>
+          </section>
+
+          <div class="backdrop" id="wallet-backdrop"></div>
+          <section class="sheet wallet" id="wallet" aria-label="Apple Wallet, simulated" inert>
+            <div class="wallet-top">
+              <p class="wallet-caption">Apple Wallet<span class="wallet-simulated">Simulated</span></p>
+              <button type="button" class="wallet-close" id="wallet-close" aria-label="Cancel"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M1.5 1.5l9 9M10.5 1.5l-9 9"/></svg></button>
+            </div>
+            <div class="wallet-body">
+              <div class="wallet-requester">
+                <h2 id="wallet-origin"></h2>
+                <p class="wallet-ask">is asking for information from your ID</p>
+                <p class="wallet-reader"><svg width="13" height="14" viewBox="0 0 13 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 1L1.5 2.8v3.7c0 3 2.1 5.4 5 6.5 2.9-1.1 5-3.5 5-6.5V2.8z"/><path d="M4.3 6.9l1.6 1.6 2.9-3"/></svg><span id="wallet-reader"></span></p>
+              </div>
+              <div class="id-card">
+                <span class="id-card-type" id="wallet-doc"></span>
+                <span class="id-card-label">Name</span>
+                <span class="id-card-holder" id="wallet-holder"></span>
+                <span class="id-card-photo" aria-hidden="true"></span>
+              </div>
+              <h3 class="wallet-section">Information requested</h3>
+              <ul class="wallet-list" id="wallet-elements"></ul>
+              <p class="wallet-storage" id="wallet-storage"></p>
+            </div>
+            <div class="wallet-footer">
+              <span class="face" id="wallet-face" aria-hidden="true">
+                <svg class="face-glyph" width="46" height="46" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path class="face-frame" d="M4 14v-4a6 6 0 0 1 6-6h4M34 4h4a6 6 0 0 1 6 6v4M44 34v4a6 6 0 0 1-6 6h-4M14 44h-4a6 6 0 0 1-6-6v-4"/><path d="M17 18v4M31 18v4M24 18v8a1.2 1.2 0 0 1-1.2 1.2h-1.3M17 32c1.8 2 4.2 3 7 3s5.2-1 7-3"/></svg>
+                <svg class="face-check" width="46" height="46" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="20"/><path d="M15 24.5l6.2 6.2L33.5 17.5"/></svg>
+              </span>
+              <p class="wallet-hint" id="wallet-hint" role="status"></p>
+              <button type="button" class="wallet-confirm" id="wallet-confirm">Confirm</button>
+            </div>
+          </section>
+
+          <span class="home-indicator" aria-hidden="true"></span>
+        </div>
+      </div>
+    </div>
+    <p class="phone-caption" id="phone-caption"></p>
+  </section>
+
+  <section class="trace" aria-label="Live routing">
+    <header class="trace-head">
+      <div>
+        <h1>Live routing</h1>
+        <p>Every request between the four parties, as it happens.</p>
+      </div>
+      <p class="check" id="check" role="status"><svg width="14" height="15" viewBox="0 0 13 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 1L1.5 2.8v3.7c0 3 2.1 5.4 5 6.5 2.9-1.1 5-3.5 5-6.5V2.8z"/><path d="M4.3 6.9l1.6 1.6 2.9-3"/></svg><span id="check-text">Agent received 0 responses · identity values found: 0</span></p>
+    </header>
+    <div class="trace-scroll" id="trace-scroll">
+      <div class="lanes">
+        <div class="lane" data-lane="you"><strong>You</strong><span>the traveler</span></div>
+        <div class="lane" data-lane="agent"><strong>Personal agent</strong><span>Ari</span></div>
+        <div class="lane" data-lane="provider"><strong>Booking provider</strong><span id="lane-provider">provider</span></div>
+        <div class="lane" data-lane="wallet"><strong>Wallet</strong><span id="lane-wallet">digital ID</span></div>
+      </div>
+      <div class="rows" id="rows">
+        <p class="trace-empty" id="trace-empty">Send Ari a message on the phone. Each request appears here as it is made.</p>
+      </div>
+    </div>
+    <footer class="legend">
+      <span class="legend-item public"><i></i>requests and status (no identity values)</span>
+      <span class="legend-item identity"><i></i>identity values</span>
+      <span class="legend-hint">Select a row to see its method, path, status and body.</span>
+    </footer>
+  </section>
+</main>
+
+<section class="gate" id="gate" hidden>
+  <h1>Open the link printed by <code>pnpm demo:web</code></h1>
+  <p>This page needs the access token at the end of that link. Copy the whole <code>Playground:</code> line from the terminal, including <code>#token=…</code>.</p>
+</section>
+
+<template id="icon-check"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg></template>
+<template id="icon-id"><svg width="20" height="16" viewBox="0 0 20 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="1" width="18" height="14" rx="3"/><circle cx="6.5" cy="6.6" r="1.9"/><path d="M3.6 11.8c.5-1.5 1.6-2.2 2.9-2.2s2.4.7 2.9 2.2M12.3 6h4M12.3 9.5h3"/></svg></template>
+<template id="icon-plane"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M17.6 2.4c-.7-.7-1.9-.6-2.6.1l-3.2 3.3-7.3-2.2a.6.6 0 0 0-.6.2l-.9.9a.5.5 0 0 0 .1.8l5.9 3.4-3 3.1-2.3-.4a.6.6 0 0 0-.5.2l-.6.6a.4.4 0 0 0 .1.7l2.7 1.4 1.4 2.7a.4.4 0 0 0 .7.1l.6-.6a.6.6 0 0 0 .2-.5l-.4-2.3 3.1-3 3.4 5.9a.5.5 0 0 0 .8.1l.9-.9a.6.6 0 0 0 .2-.6l-2.2-7.3 3.3-3.2c.7-.7.8-1.9.1-2.6z"/></svg></template>
+<template id="icon-chevron"><svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 1.5L6.5 5 3 8.5"/></svg></template>
+</body>
+</html>
