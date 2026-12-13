@@ -10,8 +10,9 @@
     "provider": "tsx src/provider.ts",
     "agent": "tsx src/agent.ts",
     "wallet": "tsx src/wallet.ts",
+    "web": "tsx src/web.ts",
     "e2e": "tsx src/e2e.ts",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p web/tsconfig.json"
   },
   "dependencies": {
     "@hono/node-server": "2.1.11",

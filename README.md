@@ -67,14 +67,20 @@ Run `pnpm build` first: the packages use each other's build output.
 
 - `pnpm example` books once in process with the Annex C adapter and synthetic credentials.
 - `pnpm test:packages` packs the five packages, installs the tarballs into a separate project and runs the [packed walkthrough](docs/examples/packed-booking.mjs) there.
-- `pnpm demo:e2e` runs a provider server, an agent and a synthetic wallet as separate processes over HTTP.
+- `pnpm demo:e2e` runs a provider server, an agent and a synthetic wallet as separate processes over HTTP, then the same booking through the web demo's server.
 
 ## Try the demo
 
-The demo runs each party as its own command, so you can watch the flow or put a real browser and wallet in the middle.
-
 ```sh
 pnpm demo:init        # once: writes synthetic keys and certificates to .demo/
+pnpm demo:web         # prints a "Playground:" link to open in a browser
+```
+
+The page shows a phone where an agent chat hands off to an Apple Wallet style consent sheet, next to a live view of every request between traveler, agent, provider and wallet; the wallet screen is a simulation backed by the synthetic wallet, and no real wallet has been verified.
+
+To run each party as its own command instead, so you can watch separate processes or put a real browser and wallet in the middle:
+
+```sh
 pnpm demo:provider    # terminal 1: provider on http://localhost:8787
 pnpm demo:agent       # terminal 2: shows the offer, asks for approval, prints a share URL
 pnpm demo:wallet <share-url>   # terminal 3: synthetic wallet
