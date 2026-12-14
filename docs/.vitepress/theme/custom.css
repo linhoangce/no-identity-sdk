@@ -1,0 +1,43 @@
+:root {
+  --vp-c-brand-1: #4f53e3;
+  --vp-c-brand-2: #5b5fef;
+  --vp-c-brand-3: #5b5fef;
+  --vp-home-hero-name-color: transparent;
+  --vp-home-hero-name-background: linear-gradient(120deg, #0b2545 10%, #5b5fef 90%);
+}
+.dark {
+  --vp-home-hero-name-background: linear-gradient(120deg, #c7d2fe 10%, #8b8ff7 90%);
+}
+
+/* The landing page's Markdown below the hero and features. */
+.VPHome .vp-doc {
+  max-width: 1152px;
+  margin: 0 auto;
+  padding: 48px 24px 24px;
+}
+@media (min-width: 960px) {
+  .VPHome .vp-doc { padding: 64px 64px 32px; }
+}
+
+/* The replay of the web demo. It needs about 1100 px to show the phone beside the requests. */
+.demo-frame {
+  overflow: hidden;
+  margin: 20px 0 10px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 16px;
+  background: #eef0f5;
+  box-shadow: 0 24px 60px -24px rgba(11, 37, 69, .35);
+}
+.demo-frame iframe {
+  display: block;
+  width: 100%;
+  height: 780px;
+  border: 0;
+}
+.demo-links {
+  font-size: 14px;
+  color: var(--vp-c-text-2);
+}
+@media (max-width: 860px) {
+  .demo-frame iframe { height: 1180px; }
+}

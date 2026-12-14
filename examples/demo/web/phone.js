@@ -23,8 +23,8 @@ const day = date => new Date(`${date}T00:00:00Z`).toLocaleDateString("en-US", { 
 /** @param {string} text */
 const capital = text => text.charAt(0).toUpperCase() + text.slice(1);
 
-/** @param {{ api(path: string, body?: unknown): Promise<any>, refresh(): void }} deps */
-export function createPhone({ api, refresh }) {
+/** @param {{ api(path: string, body?: unknown): Promise<any>, refresh(): void, load?: typeof fetch }} deps */
+export function createPhone({ api, refresh, load = fetch }) {
   const screen = byId("screen"), agentApp = byId("agent-app"), chat = byId("chat"), chips = byId("chips"), status = byId("agent-status");
   const input = /** @type {HTMLInputElement} */ (byId("message")), send = /** @type {HTMLButtonElement} */ (byId("send"));
   const browser = byId("browser"), browserPage = byId("browser-page"), browserProgress = byId("browser-progress");
@@ -206,7 +206,7 @@ export function createPhone({ api, refresh }) {
     screen.classList.add("browsing");
     browserProgress.classList.add("loading");
     try {
-      const response = await fetch(url);
+      const response = await load(url);
       const html = await response.text();
       if (shareUrl !== url) return;
       if (response.ok) readPage(new DOMParser().parseFromString(html, "text/html"));
@@ -249,7 +249,7 @@ export function createPhone({ api, refresh }) {
     let accepted = false;
     try {
       const credential = await consent(await api("wallet/request", { requests }));
-      const response = await fetch(`${url}/response`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ protocol: credential.protocol, data: credential.data }) });
+      const response = await load(`${url}/response`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ protocol: credential.protocol, data: credential.data }) });
       accepted = response.ok;
       if (accepted) report(true, "You're verified", "You can close this page. Your booking will be confirmed in your assistant.");
       else report(false, "We couldn't verify your ID", "Please try again.");

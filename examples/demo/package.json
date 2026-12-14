@@ -12,6 +12,7 @@
     "wallet": "tsx src/wallet.ts",
     "web": "tsx src/web.ts",
     "e2e": "tsx src/e2e.ts",
+    "record": "tsx src/record.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p web/tsconfig.json"
   },
   "dependencies": {

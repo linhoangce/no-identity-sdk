@@ -62,7 +62,7 @@ const agent = await createWebAgent({ origin: provider.origin, port: provider.por
 const webDir = fileURLToPath(new URL("../web", import.meta.url));
 const CONTENT_TYPES: Record<string, string> = {
   ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
-  ".woff2": "font/woff2", ".txt": "text/plain; charset=utf-8",
+  ".woff2": "font/woff2", ".txt": "text/plain; charset=utf-8", ".json": "application/json; charset=utf-8",
 };
 async function page(ctx: Context, name: string) {
   const type = CONTENT_TYPES[extname(name)];

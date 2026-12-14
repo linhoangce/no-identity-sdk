@@ -15,6 +15,8 @@ pnpm example
 pnpm test:packages
 pnpm demo:e2e
 pnpm demo:web       # local web demo; run pnpm demo:init once first
+pnpm demo:record    # after changing what the web demo shows; commit examples/demo/web/recording.json
+pnpm docs:build     # the documentation site; after changing anything in docs/
 pnpm schemas        # after changing a zod schema; commit the regenerated files
 ```
 
@@ -25,5 +27,6 @@ A change is verified when all of build, typecheck, test, example, `test:packages
 - Dependencies are pinned to exact versions. Add one only if it has been published for at least seven days.
 - Text files use LF line endings (`.gitattributes`).
 - Use synthetic identity values only. Tests assert that no identity value reaches the agent; keep that assertion in any new flow.
-- Files in `docs/schemas` that are generated from zod schemas must not be edited by hand.
+- Files in `docs/schemas` that are generated from zod schemas must not be edited by hand. Neither must `examples/demo/web/recording.json` or the generated `docs/public/demo/`.
+- The documentation site is its own workspace package (`docs/package.json`) so that VitePress and its Vite version stay out of the SDK's test setup.
 - Packages import each other through their package names, never through another package's `src/`.

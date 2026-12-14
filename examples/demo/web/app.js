@@ -1,8 +1,10 @@
 // Entry point of the demo page: takes the access token from the link, polls the demo server
-// and passes each state to the phone and the routing view.
+// and passes each state to the phone and the routing view. On the documentation site, or with
+// ?replay, a recording of a real run stands in for the server.
 
 import { byId } from "./dom.js";
 import { createPhone } from "./phone.js";
+import { createReplay } from "./replay.js";
 import { createTrace } from "./trace.js";
 
 /** @typedef {{ origin: string, profile: string, protocol: string, serviceName: string, offerDate: string, simulatedWallet: boolean, showValues: boolean }} Config */
@@ -20,12 +22,17 @@ const banner = byId("banner"), fit = byId("phone-fit"), column = byId("phone-col
 
 class Unauthorized extends Error {}
 
+const replay = document.documentElement.dataset.mode === "replay" || new URLSearchParams(location.search).has("replay")
+  ? await createReplay(new URL("./recording.json", import.meta.url))
+  : undefined;
+
 /**
  * @param {string} path
  * @param {unknown} [body]
  * @returns {Promise<any>}
  */
 async function api(path, body) {
+  if (replay) return replay.api(path, body);
   const response = await fetch(`/playground/api/${path}`, {
     method: body === undefined ? "GET" : "POST",
     headers: { Authorization: `Bearer ${token}`, ...(body === undefined ? {} : { "Content-Type": "application/json" }) },
@@ -37,7 +44,7 @@ async function api(path, body) {
 }
 
 const trace = createTrace();
-const phone = createPhone({ api, refresh });
+const phone = createPhone({ api, refresh, ...(replay ? { load: replay.load } : {}) });
 let after = 0, session = 0, timer = 0, busy = false, configured = false;
 
 /** @param {Config} config */
@@ -49,6 +56,13 @@ function configure(config) {
   caption.textContent = config.simulatedWallet
     ? "The wallet screen is a simulation. No real wallet has been verified."
     : "This profile has no simulated wallet. The share button opens the provider's page in a new tab.";
+  if (replay) {
+    byId("mode-tag").textContent = "Recorded run · synthetic data";
+    byId("profile").textContent = `Replay of pnpm demo:web, recorded ${replay.recorded}`;
+    byId("reset").textContent = "Restart";
+    caption.textContent = "A real run of the SDK, replayed in your browser. The wallet screen is a simulation; no real wallet has been verified.";
+    return;
+  }
   if (location.origin !== config.origin) warn(`This page is open at ${location.origin}, but the provider's origin is ${config.origin}. Open the link printed by pnpm demo:web; the provider rejects wallet responses from any other origin.`);
 }
 
@@ -67,7 +81,7 @@ async function refresh() {
     /** @type {State} */
     const state = await api(`state?after=${after}`);
     if (!configured) configure(state.config);
-    else if (location.origin === state.config.origin) warn();
+    else if (replay || location.origin === state.config.origin) warn();
     if (state.agent.session !== session) {
       if (session) trace.clear();
       if (session) phone.clear();
