@@ -258,7 +258,7 @@ export function createPhone({ api, refresh, load = fetch }) {
     } finally {
       button.disabled = accepted;
       button.hidden = accepted;
-      if (!result.hidden) result.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      if (!result.hidden) browserPage.scrollTo({ top: browserPage.scrollHeight, behavior: "smooth" });
       refresh();
     }
   }

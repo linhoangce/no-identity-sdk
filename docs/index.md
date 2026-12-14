@@ -29,13 +29,11 @@ features:
 
 ## See it in action
 
-A recording of a real run of the SDK, replayed in your browser. Tap the suggestion in the phone, approve the flight, share your ID and confirm in the wallet. On the right, every request between the four parties appears as it happened. Green rows carry identity, and none of them touches the agent.
+Ari, a personal agent, books a flight to San Francisco. The phone shows what the traveler sees. On the right is every request between the traveler, the agent, the airline and the wallet. Green rows carry identity, and none of them touches the agent.
 
-<div class="demo-frame"><iframe src="demo/index.html" title="Replay of the No Identity web demo" loading="lazy"></iframe></div>
+<div class="demo-frame"><iframe src="demo/index.html?autoplay" title="The No Identity web demo booking a flight" loading="lazy"></iframe></div>
 
-<p class="demo-links"><a href="demo/index.html" target="_blank" rel="noopener">Open full screen</a> · <a href="demo.html">What the demo shows</a> · <a href="getting-started.html#try-the-demo">Run it yourself</a></p>
-
-The provider, the agent client, the signed offer and booking intent, the wallet request, its encryption and its verification are the SDK's own code. Only the wallet screen is a simulation, answered by a synthetic wallet.
+<p class="demo-links"><a href="demo/index.html" target="_blank" rel="noopener">Try it yourself</a> · <a href="demo.html">What the demo shows</a> · <a href="getting-started.html#try-the-demo">Run it locally</a></p>
 
 ## How it works
 

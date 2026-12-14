@@ -56,7 +56,7 @@ export async function createReplay(url) {
 
   restart();
   return {
-    recorded: recording.recorded,
+    chat: recording.chat,
     /**
      * @param {string} path
      * @param {any} [body]
