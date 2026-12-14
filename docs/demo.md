@@ -2,7 +2,7 @@
 
 The web demo shows one booking from the traveler's side and from the network's side at once. On the left is a phone: a chat with a personal agent, the provider's page in an in-app browser, and a wallet consent sheet. On the right is every request between the traveler, the agent, the provider and the wallet, in the order it happened.
 
-The [landing page](/#see-it-in-action) replays a recording of it. To run it live, see [Try the demo](getting-started.md#try-the-demo).
+The [landing page](/#see-it-in-action) plays a recording of it by itself, step by step, in a loop. [The full-screen version](/demo/index.html){target="_blank"} lets you take each step yourself. To run it live, see [Try the demo](getting-started.md#try-the-demo).
 
 ## What is real and what is simulated
 
@@ -40,6 +40,6 @@ The page's API answers only requests that carry the token in the link it prints,
 
 ## The recording on this site
 
-`pnpm demo:record` runs the web demo with the synthetic wallet three times (a booking, a declined offer and a cancelled wallet step) and writes everything the page saw after each step to `examples/demo/web/recording.json`. The provider runs for the reserved domain `pacific-air.example`. The site replays the recording with the same page; nothing in the replay is generated in the browser.
+`pnpm demo:record` runs the web demo with the synthetic wallet three times (a booking, a declined offer and a cancelled wallet step) and writes everything the page saw after each step to `examples/demo/web/recording.json`. The provider runs for the reserved domain `pacific-air.example`. The site replays the recording with the same page; nothing in the replay is generated in the browser. On the landing page, `?autoplay` makes the page press each button itself and start again after the booking.
 
 `pnpm demo:record --check` runs it again and fails if the agent's messages or the requests no longer match the committed recording. The site's workflow runs this check, so a change to the demo needs a fresh recording in the same pull request.

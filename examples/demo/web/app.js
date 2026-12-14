@@ -52,15 +52,11 @@ function configure(config) {
   configured = true;
   byId("profile").textContent = `Profile ${config.profile} · ${config.protocol}`;
   byId("lane-provider").textContent = `${config.serviceName} · ${new URL(config.origin).host}`;
-  byId("lane-wallet").textContent = config.simulatedWallet ? "Apple Wallet · simulated" : "the wallet on your device";
-  caption.textContent = config.simulatedWallet
-    ? "The wallet screen is a simulation. No real wallet has been verified."
-    : "This profile has no simulated wallet. The share button opens the provider's page in a new tab.";
+  byId("lane-wallet").textContent = config.simulatedWallet ? "Apple Wallet" : "the wallet on your device";
+  caption.textContent = config.simulatedWallet ? "" : "This profile has no simulated wallet. The share button opens the provider's page in a new tab.";
   if (replay) {
-    byId("mode-tag").textContent = "Recorded run · synthetic data";
-    byId("profile").textContent = `Replay of pnpm demo:web, recorded ${replay.recorded}`;
+    byId("profile").textContent = "";
     byId("reset").textContent = "Restart";
-    caption.textContent = "A real run of the SDK, replayed in your browser. The wallet screen is a simulation; no real wallet has been verified.";
     return;
   }
   if (location.origin !== config.origin) warn(`This page is open at ${location.origin}, but the provider's origin is ${config.origin}. Open the link printed by pnpm demo:web; the provider rejects wallet responses from any other origin.`);
@@ -122,3 +118,13 @@ tick();
 setInterval(tick, 15000);
 
 refresh();
+if (replay && new URLSearchParams(location.search).has("autoplay")) {
+  const { autoplay } = await import("./autoplay.js");
+  void autoplay({
+    text: replay.chat,
+    async restart() {
+      await api("reset", {});
+      await refresh();
+    },
+  });
+}
