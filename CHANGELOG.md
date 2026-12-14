@@ -3,6 +3,8 @@
 ## Unreleased
 
 - `pnpm demo:web`: a local web demo with a phone screen (agent chat, provider share page, simulated wallet consent sheet) next to a live view of every request between traveler, agent, provider and wallet. The wallet screen is a simulation backed by the synthetic wallet.
+- A documentation site and landing page built with VitePress and published to GitHub Pages. The landing page replays a recorded run of the web demo; `pnpm demo:record` makes the recording and `--check` keeps it in step with the demo.
+- The demo offer is a domestic flight that asks for given name, family name and date of birth.
 
 ## 0.2.0-preview.0
 

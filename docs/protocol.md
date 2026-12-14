@@ -17,7 +17,7 @@ Status reports `expired` when the share or continuation window closes before com
 
 The transaction status schema also allows the states `declined`, `cancelled` and `failed`. They are reserved: this provider implementation does not emit them.
 
-See the [signed-document schemas](schemas/documents/) and [wire schemas](schemas/wire/). Some cross-message invariants (for example current offer hash, state and key binding) are enforced by code, not JSON Schema. The public agent contract carries identity field IDs and labels, not values.
+See the [signed-document schemas](https://github.com/linhoangce/no-identity-sdk/tree/main/docs/schemas/documents) and [wire schemas](https://github.com/linhoangce/no-identity-sdk/tree/main/docs/schemas/wire). Some cross-message invariants (for example current offer hash, state and key binding) are enforced by code, not JSON Schema. The public agent contract carries identity field IDs and labels, not values.
 
 ## Presentation profiles
 

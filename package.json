@@ -19,7 +19,11 @@
     "demo:agent": "node scripts/pnpm.mjs --filter @no-identity/demo run agent",
     "demo:wallet": "node scripts/pnpm.mjs --filter @no-identity/demo run wallet",
     "demo:web": "node scripts/pnpm.mjs --filter @no-identity/demo run web",
-    "demo:e2e": "node scripts/pnpm.mjs --filter @no-identity/demo run e2e"
+    "demo:e2e": "node scripts/pnpm.mjs --filter @no-identity/demo run e2e",
+    "demo:record": "node scripts/pnpm.mjs --filter @no-identity/demo run record",
+    "docs:dev": "node scripts/pnpm.mjs --filter @no-identity/docs run docs:dev",
+    "docs:build": "node scripts/pnpm.mjs --filter @no-identity/docs run docs:build",
+    "docs:preview": "node scripts/pnpm.mjs --filter @no-identity/docs run docs:preview"
   },
   "devDependencies": {
     "@types/node": "24.10.1",

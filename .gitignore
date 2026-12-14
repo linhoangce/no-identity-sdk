@@ -8,3 +8,5 @@ coverage/
 *.pem
 *.pfx
 *.p12
+docs/.vitepress/cache/
+docs/public/demo/

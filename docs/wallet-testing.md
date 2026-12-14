@@ -16,7 +16,7 @@ The field mappings in `packages/protocol/src/registry.ts` were written from vend
 
 ## Run the provider where a wallet can reach it
 
-1. Set up the checkout as in [Run locally](../README.md#run-locally), then run `pnpm demo:init`.
+1. Set up the checkout as in [Run locally](getting-started.md#run-locally), then run `pnpm demo:init`.
 2. Give the provider a public HTTPS origin. Browsers only offer the Digital Credentials API to secure origins, and a phone cannot reach `http://localhost` on your computer. Any tunnel or reverse proxy that forwards an HTTPS hostname to a local port works. The origin must be the bare `https://hostname` with no path.
 3. Start the provider with that origin and the profile you want to test. File paths are relative to the directory you run the command from:
 
@@ -26,6 +26,8 @@ The field mappings in `packages/protocol/src/registry.ts` were written from vend
 
 4. In another terminal, run `pnpm demo:agent --origin https://your-tunnel.example`, approve the offer and open the share URL it prints in the browser you are testing. You have five minutes from approval to finish the wallet step.
 5. Press **Verify with digital ID** and follow the wallet prompt. The agent prints a booking locator if the provider accepted the response.
+
+Instead of the separate provider and agent commands, `pnpm demo:web` accepts the same provider flags and runs both behind one page. Open the `Playground:` link it prints: the share link in the phone opens the provider's real page in a new tab, and the routing view shows each request. See [The web demo](demo.md).
 
 The provider runs in the SDK's test environment with in-memory state and makes no real booking. By default it prints which fields arrived and how long each value was, not the values. `--show-values` prints them; use it with test identities only.
 

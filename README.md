@@ -49,54 +49,18 @@ Two approvals stay separate: approving the offer authorizes the booking, and con
 
 Both build on three lower-level packages that you only need directly for custom integrations: `@no-identity/protocol` (signed offers, booking intents, field registry, request proofs and wire schemas), `@no-identity/mdoc-request` (wallet request builders) and `@no-identity/mdoc-verifier` (wallet response verification).
 
-## Run locally
+## Try it
 
-You need Node.js 22.13 or later and pnpm 9.4.0, for example from `npm install --global pnpm@9.4.0`. If your Node.js includes Corepack, `corepack pnpm` works in place of `pnpm`. The commands are the same in cmd, PowerShell and POSIX shells.
+Watch a recorded run on the [project site](https://linhoangce.github.io/no-identity-sdk/#see-it-in-action): a phone where an agent chat hands off to the provider's page and a simulated wallet, next to every request between traveler, agent, provider and wallet. To run it yourself you need Node.js 22.13 or later and pnpm 9.4.0:
 
 ```sh
 pnpm install --frozen-lockfile
 pnpm build
-pnpm typecheck
-pnpm test
-pnpm example
-pnpm test:packages
-pnpm demo:e2e
+pnpm demo:init
+pnpm demo:web
 ```
 
-Run `pnpm build` first: the packages use each other's build output.
-
-- `pnpm example` books once in process with the Annex C adapter and synthetic credentials.
-- `pnpm test:packages` packs the five packages, installs the tarballs into a separate project and runs the [packed walkthrough](docs/examples/packed-booking.mjs) there.
-- `pnpm demo:e2e` runs a provider server, an agent and a synthetic wallet as separate processes over HTTP, then the same booking through the web demo's server.
-
-## Try the demo
-
-```sh
-pnpm demo:init        # once: writes synthetic keys and certificates to .demo/
-pnpm demo:web         # prints a "Playground:" link to open in a browser
-```
-
-The page shows a phone where an agent chat hands off to an Apple Wallet style consent sheet, next to a live view of every request between traveler, agent, provider and wallet; the wallet screen is a simulation backed by the synthetic wallet, and no real wallet has been verified.
-
-To run each party as its own command instead, so you can watch separate processes or put a real browser and wallet in the middle:
-
-```sh
-pnpm demo:provider    # terminal 1: provider on http://localhost:8787
-pnpm demo:agent       # terminal 2: shows the offer, asks for approval, prints a share URL
-pnpm demo:wallet <share-url>   # terminal 3: synthetic wallet
-```
-
-After the wallet step, the agent prints a booking locator and the provider prints one reservation. Instead of the last command you can open the share URL in a browser. Without a wallet the page reports that it cannot continue. To test with a phone and a real wallet, see [Testing with a real wallet](docs/wallet-testing.md). Every command accepts `--help`.
-
-## Run the packed consumer
-
-To keep the packed tarballs and the consumer project, pass an empty directory outside the checkout:
-
-```sh
-pnpm test:packages /path/to/empty-directory
-```
-
-It writes five tarballs to `artifacts/` and a consumer project to `consumer/`, where `node booking.mjs` reruns the walkthrough. Expected output: two completed bookings, one reservation per provider, and no identity values in agent responses. The walkthrough runs in process with a test-only adapter and needs no wallet, certificates or network access beyond installing dependencies.
+Then open the `Playground:` link it prints. [Getting started](docs/getting-started.md) covers every command, the checks a change has to pass, the three-terminal demo and the packed consumer.
 
 ## Help wanted
 
@@ -107,6 +71,10 @@ It writes five tarballs to `artifacts/` and a consumer project to `consumer/`, w
 
 ## Documentation
 
+The documentation is published at [linhoangce.github.io/no-identity-sdk](https://linhoangce.github.io/no-identity-sdk/).
+
+- [Getting started](docs/getting-started.md)
+- [The web demo](docs/demo.md)
 - [Agent quickstart](docs/agent-quickstart.md)
 - [Booking provider quickstart](docs/provider-quickstart.md)
 - [Protocol and wallet profile support](docs/protocol.md)

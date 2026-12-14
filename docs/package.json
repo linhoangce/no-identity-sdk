@@ -1,0 +1,16 @@
+{
+  "name": "@no-identity/docs",
+  "private": true,
+  "license": "Apache-2.0",
+  "version": "0.0.0",
+  "type": "module",
+  "description": "The documentation site and landing page, built with VitePress. The landing page replays the web demo.",
+  "scripts": {
+    "docs:dev": "node ../scripts/site-demo.mjs && vitepress dev",
+    "docs:build": "node ../scripts/site-demo.mjs && vitepress build",
+    "docs:preview": "vitepress preview"
+  },
+  "devDependencies": {
+    "vitepress": "1.6.4"
+  }
+}

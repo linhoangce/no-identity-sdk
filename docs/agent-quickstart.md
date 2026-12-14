@@ -1,14 +1,14 @@
 # Personal agent quickstart
 
-Your agent uses `@no-identity/agent`. The package is not on npm yet, so work from a clone: follow [Run locally](../README.md#run-locally), then [Run the packed consumer](../README.md#run-the-packed-consumer). From the consumer project it creates, run:
+Your agent uses `@no-identity/agent`. The package is not on npm yet, so work from a clone: follow [Run locally](getting-started.md#run-locally), then [Run the packed consumer](getting-started.md#run-the-packed-consumer). From the consumer project it creates, run:
 
 ```sh
 node booking.mjs
 ```
 
-For an agent that talks to a provider over HTTP and asks for approval on the command line, see the [demo agent](../examples/demo/src/agent.ts) and [Try the demo](../README.md#try-the-demo).
+For an agent that talks to a provider over HTTP and asks for approval on the command line, see the [demo agent](https://github.com/linhoangce/no-identity-sdk/blob/main/examples/demo/src/agent.ts) and [Try the demo](getting-started.md#try-the-demo).
 
-The [complete example](examples/packed-booking.mjs) uses one agent key and the same `startBooking` function with a client per provider. It generates the agent key, pins each provider's public offer-signing key and registry document, and uses `fetchImpl` to dispatch requests to that provider's Hono app in process. Both bookings complete after simulated chat approval and a separate test-only wallet interaction. The agent never handles the wallet response.
+The [complete example](https://github.com/linhoangce/no-identity-sdk/blob/main/docs/examples/packed-booking.mjs) uses one agent key and the same `startBooking` function with a client per provider. It generates the agent key, pins each provider's public offer-signing key and registry document, and uses `fetchImpl` to dispatch requests to that provider's Hono app in process. Both bookings complete after simulated chat approval and a separate test-only wallet interaction. The agent never handles the wallet response.
 
 1. Link the agent to a provider's HTTPS origin. Pin its offer-signing public keys and registry document from an authenticated source. Share the agent's public key with the provider through the same approved relationship. Keep the signing keys out of the chat or tool transcripts.
 2. Call `listOffers()` and display the exact verified offer with `describeOffer(offer.view)`. Ask the traveler to approve its terms, price and requested fields.
