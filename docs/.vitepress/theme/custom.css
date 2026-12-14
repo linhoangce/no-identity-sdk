@@ -41,3 +41,11 @@
 @media (max-width: 860px) {
   .demo-frame iframe { height: 1180px; }
 }
+
+/* Mermaid diagrams. Narrow screens scroll the diagram sideways instead of shrinking its text. */
+.mermaid-diagram {
+  overflow-x: auto;
+  min-height: 240px;
+  margin: 16px 0;
+}
+.mermaid-diagram svg { display: block; min-width: 640px; height: auto; margin: 0 auto; }

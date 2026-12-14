@@ -11,6 +11,7 @@
     "docs:preview": "vitepress preview"
   },
   "devDependencies": {
+    "mermaid": "12.4.1",
     "vitepress": "1.6.4"
   }
 }

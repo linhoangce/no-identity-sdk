@@ -1,8 +1,16 @@
+---
+aside: false
+---
+
 # The web demo
 
 The web demo shows one booking from the traveler's side and from the network's side at once. On the left is a phone: a chat with a personal agent, the provider's page in an in-app browser, and a wallet consent sheet. On the right is every request between the traveler, the agent, the provider and the wallet, in the order it happened.
 
-The [landing page](/#see-it-in-action) plays a recording of it by itself, step by step, in a loop. [The full-screen version](/demo/index.html){target="_blank"} lets you take each step yourself. To run it live, see [Try the demo](getting-started.md#try-the-demo).
+<div class="demo-frame"><iframe src="demo/index.html" title="The No Identity web demo" loading="lazy"></iframe></div>
+
+<p class="demo-links"><a href="demo/index.html" target="_blank" rel="noopener">Open full screen</a> · <a href="getting-started.html#try-the-demo">Run it locally</a></p>
+
+Tap the suggestion in the phone to start. The [landing page](/#demo) plays the same recording by itself, step by step, in a loop.
 
 ## What is real and what is simulated
 
