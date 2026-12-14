@@ -6,6 +6,7 @@ TypeScript SDKs that let a personal AI agent book on a traveler's behalf without
 
 ## How it works
 
+<!-- #region flow -->
 ```mermaid
 sequenceDiagram
     actor Traveler
@@ -25,8 +26,7 @@ sequenceDiagram
     Agent->>Provider: Complete the booking
     Provider-->>Agent: Booking locator, no identity values
 ```
-
-Two approvals stay separate: approving the offer authorizes the booking, and consenting in the wallet shares identity. If the offer changes after approval, nothing is booked and the agent has to ask again.
+<!-- #endregion flow -->
 
 ## What is verified
 
@@ -51,7 +51,7 @@ Both build on three lower-level packages that you only need directly for custom 
 
 ## Try it
 
-Watch a recorded run on the [project site](https://linhoangce.github.io/no-identity-sdk/#see-it-in-action): a phone where an agent chat hands off to the provider's page and a simulated wallet, next to every request between traveler, agent, provider and wallet. To run it yourself you need Node.js 22.13 or later and pnpm 9.4.0:
+Watch a recorded run on the [project site](https://linhoangce.github.io/no-identity-sdk/#demo): a phone where an agent chat hands off to the provider's page and a simulated wallet, next to every request between traveler, agent, provider and wallet. To run it yourself you need Node.js 22.13 or later and pnpm 9.4.0:
 
 ```sh
 pnpm install --frozen-lockfile

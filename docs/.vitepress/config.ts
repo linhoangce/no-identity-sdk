@@ -8,16 +8,24 @@ export default defineConfig({
   lang: "en-US",
   base: "/no-identity-sdk/",
   head: [["meta", { name: "theme-color", content: "#0b2545" }]],
+  markdown: {
+    // Mermaid blocks, such as the flow diagram included from the README, are drawn in the browser by MermaidDiagram.
+    config(md) {
+      const fence = md.renderer.rules.fence!;
+      md.renderer.rules.fence = (tokens, index, options, env, self) => {
+        const token = tokens[index]!;
+        return token.info.trim() === "mermaid" ? `<MermaidDiagram code="${encodeURIComponent(token.content)}" />` : fence(tokens, index, options, env, self);
+      };
+    },
+  },
   themeConfig: {
     nav: [
+      { text: "Documentation", link: "/getting-started", activeMatch: "^/(?!demo|index)[a-z]" },
       { text: "Demo", link: "/demo" },
-      { text: "Guide", link: "/getting-started" },
-      { text: "Protocol", link: "/protocol" },
-      { text: "Roadmap", link: "/roadmap" },
     ],
     sidebar: [
       { text: "Introduction", items: [{ text: "Getting started", link: "/getting-started" }, { text: "The web demo", link: "/demo" }] },
-      { text: "Build", items: [{ text: "Personal agent quickstart", link: "/agent-quickstart" }, { text: "Booking provider quickstart", link: "/provider-quickstart" }] },
+      { text: "Guides", items: [{ text: "Personal agent quickstart", link: "/agent-quickstart" }, { text: "Booking provider quickstart", link: "/provider-quickstart" }] },
       {
         text: "Reference",
         items: [
@@ -39,6 +47,6 @@ export default defineConfig({
     socialLinks: [{ icon: "github", link: repo }],
     search: { provider: "local" },
     editLink: { pattern: `${repo}/edit/main/docs/:path`, text: "Edit this page on GitHub" },
-    footer: { message: "Early preview, synthetic data only. Released under the Apache-2.0 license." },
+    footer: { message: "Released under the Apache-2.0 license." },
   },
 });
