@@ -13,6 +13,7 @@ sequenceDiagram
     participant Agent as Personal agent
     participant Provider as Booking provider
     participant Wallet as Digital wallet
+    Traveler->>Agent: Ask to book a trip
     Agent->>Provider: Fetch signed offers
     Agent->>Traveler: Show the exact offer and the fields it needs
     Traveler->>Agent: Approve this offer
@@ -25,6 +26,7 @@ sequenceDiagram
     Wallet->>Provider: Encrypted identity, directly
     Agent->>Provider: Complete the booking
     Provider-->>Agent: Booking locator, no identity values
+    Agent->>Traveler: Booking confirmed
 ```
 <!-- #endregion flow -->
 
