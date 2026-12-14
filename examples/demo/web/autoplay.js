@@ -61,7 +61,7 @@ export async function autoplay({ text, restart }) {
   for (;;) {
     try {
       await wait(1200);
-      await type((await ready(".chip")).textContent || text);
+      await type(document.querySelector(".chip")?.textContent || text);
       await ready(".offer-actions .button.primary");
       await wait(3200);
       await press(await ready(".offer-actions .button.primary"));
