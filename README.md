@@ -79,6 +79,7 @@ The documentation is published at [linhoangce.github.io/no-identity-sdk](https:/
 - [The web demo](docs/demo.md)
 - [Agent quickstart](docs/agent-quickstart.md)
 - [Booking provider quickstart](docs/provider-quickstart.md)
+- [Building with coding agents](docs/coding-agents.md): [llms.txt](https://linhoangce.github.io/no-identity-sdk/llms.txt), [llms-full.txt](https://linhoangce.github.io/no-identity-sdk/llms-full.txt) and rules for a project's `AGENTS.md`
 - [Protocol and wallet profile support](docs/protocol.md)
 - [Testing with a real wallet](docs/wallet-testing.md)
 - [Roadmap](docs/roadmap.md)
