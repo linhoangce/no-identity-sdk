@@ -346,6 +346,8 @@ export function createPhone({ api, refresh, load = fetch }) {
         chip.addEventListener("click", () => say(chip.textContent ?? ""));
         chips.append(chip);
       }
+      // Suggestions are for starting a conversation; they return after a restart.
+      chips.hidden = agent.messages.some(message => message.from === "you");
       byId("agent-name").textContent = agent.name;
       if (status.textContent !== agent.status) {
         status.textContent = agent.status;
