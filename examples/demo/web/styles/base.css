@@ -116,5 +116,5 @@ button:disabled { cursor: default; }
 
 /* The landing page plays the replay by itself; the visitor watches instead of tapping. */
 .autoplay .stage { pointer-events: none; }
-.autoplay .topbar-reset { display: none; }
+.autoplay .topbar-reset, .autoplay .chips { display: none; }
 .autotap { transform: scale(.94); filter: brightness(.9); transition: transform .12s ease, filter .12s ease; }
