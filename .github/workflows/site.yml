@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - docs/**
+      - README.md
       - examples/demo/**
       - packages/**
       - scripts/site-demo.mjs
@@ -15,6 +16,7 @@ on:
     branches: [main]
     paths:
       - docs/**
+      - README.md
       - examples/demo/**
       - packages/**
       - scripts/site-demo.mjs

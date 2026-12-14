@@ -1,12 +1,45 @@
-import { defineConfig } from "vitepress";
+import { defineConfig, type DefaultTheme } from "vitepress";
+import { collectPage, writeLlms } from "./llms.ts";
 
 const repo = "https://github.com/linhoangce/no-identity-sdk";
+const site = "https://linhoangce.github.io/no-identity-sdk/";
+const base = "/no-identity-sdk/";
+const description = "TypeScript SDKs that let a personal AI agent book for a traveler without ever receiving the traveler's identity.";
+
+const sidebar: DefaultTheme.SidebarItem[] = [
+  { text: "Introduction", items: [{ text: "Getting started", link: "/getting-started" }, { text: "The web demo", link: "/demo" }] },
+  {
+    text: "Guides",
+    items: [
+      { text: "Personal agent quickstart", link: "/agent-quickstart" },
+      { text: "Booking provider quickstart", link: "/provider-quickstart" },
+      { text: "Building with coding agents", link: "/coding-agents" },
+    ],
+  },
+  {
+    text: "Reference",
+    items: [
+      { text: "Protocol and wallet profiles", link: "/protocol" },
+      { text: "JSON Schemas", link: `${repo}/tree/main/docs/schemas` },
+    ],
+  },
+  { text: "Testing", items: [{ text: "Testing with a real wallet", link: "/wallet-testing" }] },
+  {
+    text: "Project",
+    items: [
+      { text: "Roadmap", link: "/roadmap" },
+      { text: "Contributing", link: `${repo}/blob/main/CONTRIBUTING.md` },
+      { text: "Security", link: `${repo}/blob/main/SECURITY.md` },
+      { text: "Changelog", link: `${repo}/blob/main/CHANGELOG.md` },
+    ],
+  },
+];
 
 export default defineConfig({
   title: "No Identity SDK",
-  description: "TypeScript SDKs that let a personal AI agent book for a traveler without ever receiving the traveler's identity.",
+  description,
   lang: "en-US",
-  base: "/no-identity-sdk/",
+  base,
   head: [["meta", { name: "theme-color", content: "#0b2545" }]],
   markdown: {
     // Mermaid blocks, such as the flow diagram included from the README, are drawn in the browser by MermaidDiagram.
@@ -18,32 +51,42 @@ export default defineConfig({
       };
     },
   },
+  // Every page points agents at its Markdown copy and at llms.txt (https://llmstxt.org).
+  transformPageData: collectPage,
+  transformHead: ({ pageData }) => [
+    ["link", { rel: "alternate", type: "text/markdown", href: `${base}${pageData.relativePath}` }],
+    ["link", { rel: "describedby", href: `${base}llms.txt` }],
+  ],
+  buildEnd: config => writeLlms(config, {
+    site, sidebar, title: "No Identity SDK", summary: description,
+    descriptions: {
+      "/getting-started": "Prerequisites, the checks a change must pass, the web demo, the three-terminal demo and the packed consumer.",
+      "/demo": "What the web demo shows, what is real and what is simulated, and why the traveler opens the provider's page before the wallet.",
+      "/agent-quickstart": "Build a personal agent with `AgentClient`: pin the provider's keys, show and approve the offer, authorize, send the wallet link and follow the booking to completion.",
+      "/provider-quickstart": "Build a booking provider with `createBookingService`: offers, configuration, the share page, the reservation sink and what real data requires.",
+      "/coding-agents": "The Markdown forms of these docs, and rules to paste into the AGENTS.md of a project that uses the SDK.",
+      "/protocol": "The no-identity/0.2 routes, request proofs, transaction states and the supported wallet profiles.",
+      [`${repo}/tree/main/docs/schemas`]: "JSON Schemas for the signed documents and the wire messages.",
+      "/wallet-testing": "How to run the demo provider against Apple Wallet or Google Wallet, and what to report.",
+      "/roadmap": "Known gaps: real-wallet verification, a durable store, agent linking, agent state persistence, revocation checking and an MCP tool wrapper.",
+      [`${repo}/blob/main/CONTRIBUTING.md`]: "Ground rules, setup, commands and pull request requirements.",
+      [`${repo}/blob/main/SECURITY.md`]: "How to report a vulnerability, and the security model.",
+      [`${repo}/blob/main/CHANGELOG.md`]: "Changes by release.",
+    },
+    notes: [
+      "- Early preview: tested with a synthetic wallet only, not with Apple Wallet, Google Wallet or any other real wallet. Use synthetic identities only, never real identities or real bookings.",
+      "- The packages are not published to npm. Work from a clone of https://github.com/linhoangce/no-identity-sdk (`pnpm install --frozen-lockfile`, then `pnpm build`).",
+      "- The personal agent never receives identity values: the traveler's wallet sends them to the booking provider. Code on the agent side must not ask for, store, log or forward a name, birth date or document number.",
+      "- Agents use `@no-identity/agent` (`AgentClient`); booking providers use `@no-identity/booking-provider` (`createBookingService`).",
+      "- Rules to give a coding agent working in a project that uses the SDK: [Building with coding agents](coding-agents.md).",
+    ].join("\n"),
+  }),
   themeConfig: {
     nav: [
       { text: "Documentation", link: "/getting-started", activeMatch: "^/(?!demo|index)[a-z]" },
       { text: "Demo", link: "/demo" },
     ],
-    sidebar: [
-      { text: "Introduction", items: [{ text: "Getting started", link: "/getting-started" }, { text: "The web demo", link: "/demo" }] },
-      { text: "Guides", items: [{ text: "Personal agent quickstart", link: "/agent-quickstart" }, { text: "Booking provider quickstart", link: "/provider-quickstart" }] },
-      {
-        text: "Reference",
-        items: [
-          { text: "Protocol and wallet profiles", link: "/protocol" },
-          { text: "JSON Schemas", link: `${repo}/tree/main/docs/schemas` },
-        ],
-      },
-      { text: "Testing", items: [{ text: "Testing with a real wallet", link: "/wallet-testing" }] },
-      {
-        text: "Project",
-        items: [
-          { text: "Roadmap", link: "/roadmap" },
-          { text: "Contributing", link: `${repo}/blob/main/CONTRIBUTING.md` },
-          { text: "Security", link: `${repo}/blob/main/SECURITY.md` },
-          { text: "Changelog", link: `${repo}/blob/main/CHANGELOG.md` },
-        ],
-      },
-    ],
+    sidebar,
     socialLinks: [{ icon: "github", link: repo }],
     search: { provider: "local" },
     editLink: { pattern: `${repo}/edit/main/docs/:path`, text: "Edit this page on GitHub" },
