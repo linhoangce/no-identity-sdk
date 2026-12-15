@@ -67,6 +67,6 @@ To cut a release:
 
 1. Set the new version in all five `packages/*/package.json`, update `CHANGELOG.md` and merge to `main`.
 2. Tag the commit on `main` and push the tag: `git tag v<x.y.z> && git push origin v<x.y.z>`.
-3. The `release` workflow checks the tag matches every package version, runs the full check suite, packs and verifies the tarballs, publishes them in dependency order and opens a GitHub Release.
+3. The `release` workflow checks the tag matches every package version, runs the full check suite, packs and verifies the tarballs, publishes them in dependency order and opens a GitHub Release. Versions already in the registry are skipped, so a run interrupted by a partial publish can simply be rerun.
 
 Publishing authenticates with a granular npm access token stored as the `NPM_TOKEN` repository secret; npm tokens expire, so rotate it before it does. The stronger long-term setup is [trusted publishing](https://docs.npmjs.com/trusted-publishers/): configure a trusted publisher for each package on npmjs.com (GitHub Actions, repository `linhoangce/no-identity-sdk`, workflow `release.yml`) and the npm CLI uses short-lived OIDC credentials instead of the token automatically.

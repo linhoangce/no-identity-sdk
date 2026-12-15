@@ -59,26 +59,7 @@ jobs:
       - name: Publish to npm
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: |
-          set -euo pipefail
-          version="${GITHUB_REF_NAME#v}"
-          for name in protocol mdoc-verifier mdoc-request agent booking-provider; do
-            tarball="$RUNNER_TEMP/sdk-packages/artifacts/no-identity-$name-$version.tgz"
-            for attempt in 1 2 3; do
-              if npm publish "$tarball" --access public --tag latest --provenance; then break; fi
-              if [ "$attempt" = 3 ]; then exit 1; fi
-              sleep 15
-            done
-            # Wait until the registry shows the new version before dependents publish.
-            for attempt in $(seq 1 24); do
-              if npm view "@no-identity/$name@$version" version >/dev/null 2>&1; then break; fi
-              if [ "$attempt" = 24 ]; then
-                echo "@no-identity/$name@$version not visible in the registry yet"
-                exit 1
-              fi
-              sleep 5
-            done
-          done
+        run: node scripts/publish.mjs "$RUNNER_TEMP/sdk-packages/artifacts" "${GITHUB_REF_NAME#v}"
       - name: Create the GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
