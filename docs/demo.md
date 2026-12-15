@@ -51,3 +51,5 @@ The page's API answers only requests that carry the token in the link it prints,
 `pnpm demo:record` runs the web demo with the synthetic wallet three times (a booking, a declined offer and a cancelled wallet step) and writes everything the page saw after each step to `examples/demo/web/recording.json`. The provider runs for the reserved domain `pacific-air.example`. The site replays the recording with the same page; nothing in the replay is generated in the browser. On the landing page, `?autoplay` makes the page press each button itself and start again after the booking.
 
 `pnpm demo:record --check` runs it again and fails if the agent's messages or the requests no longer match the committed recording. The site's workflow runs this check, so a change to the demo needs a fresh recording in the same pull request.
+
+The committed recording is for local previews. When the workflow deploys the site, on every push to `main` and once a week, it records a new run first, so the flight in the replay is always a few weeks ahead.
