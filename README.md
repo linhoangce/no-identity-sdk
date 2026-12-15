@@ -40,7 +40,7 @@ sequenceDiagram
 | Share page in a browser with a real wallet | Not verified. |
 | Storage | In memory, single process. No durable store yet. |
 | Issuer revocation checking | Not implemented. |
-| npm packages | Not published yet. Use a clone of this repository. |
+| npm packages | Published to npm under `@no-identity`. |
 
 ## Packages
 
@@ -50,6 +50,11 @@ sequenceDiagram
 | A booking provider that accepts those bookings | `@no-identity/booking-provider` |
 
 Both build on three lower-level packages that you only need directly for custom integrations: `@no-identity/protocol` (signed offers, booking intents, field registry, request proofs and wire schemas), `@no-identity/mdoc-request` (wallet request builders) and `@no-identity/mdoc-verifier` (wallet response verification).
+
+```sh
+npm install @no-identity/agent            # personal agent
+npm install @no-identity/booking-provider # booking provider
+```
 
 ## Try it
 

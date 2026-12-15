@@ -59,4 +59,14 @@ Tests live in each package's `test/` folder. `packages/booking-provider/test/two
 - Pin new dependencies to an exact version that has been published for at least seven days.
 - All of `pnpm build`, `pnpm typecheck`, `pnpm test`, `pnpm example`, `pnpm test:packages` and `pnpm demo:e2e` must pass. CI runs them on Linux, Windows and macOS.
 
-The packages are not published to npm yet. The only deployment job publishes the documentation site to GitHub Pages from `main`.
+## Releasing
+
+The five packages are published to npm under `@no-identity`, always in lockstep at the same version. The only other deployment job publishes the documentation site to GitHub Pages from `main`.
+
+To cut a release:
+
+1. Set the new version in all five `packages/*/package.json`, update `CHANGELOG.md` and merge to `main`.
+2. Tag the commit on `main` and push the tag: `git tag v<x.y.z> && git push origin v<x.y.z>`.
+3. The `release` workflow checks the tag matches every package version, runs the full check suite, packs and verifies the tarballs, publishes them in dependency order and opens a GitHub Release.
+
+Publishing authenticates with a granular npm access token stored as the `NPM_TOKEN` repository secret; npm tokens expire, so rotate it before it does. The stronger long-term setup is [trusted publishing](https://docs.npmjs.com/trusted-publishers/): configure a trusted publisher for each package on npmjs.com (GitHub Actions, repository `linhoangce/no-identity-sdk`, workflow `release.yml`) and the npm CLI uses short-lived OIDC credentials instead of the token automatically.

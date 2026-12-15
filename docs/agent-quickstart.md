@@ -1,8 +1,9 @@
 # Personal agent quickstart
 
-Your agent uses `@no-identity/agent`. The package is not on npm yet, so work from a clone: follow [Run locally](getting-started.md#run-locally), then [Run the packed consumer](getting-started.md#run-the-packed-consumer). From the consumer project it creates, run:
+Your agent uses `@no-identity/agent`, published on npm. To run the complete example below, create a project, install the five packages it imports and save [packed-booking.mjs](https://github.com/linhoangce/no-identity-sdk/blob/main/docs/examples/packed-booking.mjs) into it as `booking.mjs`:
 
 ```sh
+npm install @no-identity/agent @no-identity/booking-provider @no-identity/mdoc-request @no-identity/mdoc-verifier @no-identity/protocol
 node booking.mjs
 ```
 

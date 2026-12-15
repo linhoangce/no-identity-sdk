@@ -67,7 +67,7 @@ export default defineConfig({
       "/coding-agents": "The Markdown forms of these docs, and rules to paste into the AGENTS.md of a project that uses the SDK.",
       "/protocol": "The no-identity/0.2 routes, request proofs, transaction states and the supported wallet profiles.",
       [`${repo}/tree/main/docs/schemas`]: "JSON Schemas for the signed documents and the wire messages.",
-      "/wallet-testing": "How to run the demo provider against Apple Wallet or Google Wallet, and what to report.",
+      "/wallet-testing": "How to run the demo provider against a real wallet (the Multipaz Test App, Apple Wallet or Google Wallet), how to read a rejected wallet response, and what to report.",
       "/roadmap": "Known gaps: real-wallet verification, a durable store, agent linking, agent state persistence, revocation checking and an MCP tool wrapper.",
       [`${repo}/blob/main/CONTRIBUTING.md`]: "Ground rules, setup, commands and pull request requirements.",
       [`${repo}/blob/main/SECURITY.md`]: "How to report a vulnerability, and the security model.",
@@ -75,7 +75,7 @@ export default defineConfig({
     },
     notes: [
       "- Early preview: tested with a synthetic wallet only, not with Apple Wallet, Google Wallet or any other real wallet. Use synthetic identities only, never real identities or real bookings.",
-      "- The packages are not published to npm. Work from a clone of https://github.com/linhoangce/no-identity-sdk (`pnpm install --frozen-lockfile`, then `pnpm build`).",
+      "- The packages are on npm: `npm install @no-identity/agent` for a personal agent, `npm install @no-identity/booking-provider` for a booking provider.",
       "- The personal agent never receives identity values: the traveler's wallet sends them to the booking provider. Code on the agent side must not ask for, store, log or forward a name, birth date or document number.",
       "- Agents use `@no-identity/agent` (`AgentClient`); booking providers use `@no-identity/booking-provider` (`createBookingService`).",
       "- Rules to give a coding agent working in a project that uses the SDK: [Building with coding agents](coding-agents.md).",

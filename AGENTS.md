@@ -30,3 +30,4 @@ A change is verified when all of build, typecheck, test, example, `test:packages
 - Files in `docs/schemas` that are generated from zod schemas must not be edited by hand. Neither must `examples/demo/web/recording.json` or the generated `docs/public/demo/`.
 - The documentation site is its own workspace package (`docs/package.json`) so that VitePress and its Vite version stay out of the SDK's test setup.
 - Packages import each other through their package names, never through another package's `src/`.
+- The five packages publish to npm in lockstep: pushing a `v*` tag runs the `release` workflow, which requires the tag to match every package version.
