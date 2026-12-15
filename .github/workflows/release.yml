@@ -65,7 +65,7 @@ jobs:
           for name in protocol mdoc-verifier mdoc-request agent booking-provider; do
             tarball="$RUNNER_TEMP/sdk-packages/artifacts/no-identity-$name-$version.tgz"
             for attempt in 1 2 3; do
-              if npm publish "$tarball" --access public --provenance; then break; fi
+              if npm publish "$tarball" --access public --tag latest --provenance; then break; fi
               if [ "$attempt" = 3 ]; then exit 1; fi
               sleep 15
             done
