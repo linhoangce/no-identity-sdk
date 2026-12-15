@@ -1,5 +1,7 @@
 # Getting started
 
+To build with the SDK, install its packages from npm (`npm install @no-identity/agent` or `npm install @no-identity/booking-provider`) and see the [agent](agent-quickstart.md) and [provider](provider-quickstart.md) quickstarts. This page runs the repository itself.
+
 ## Run locally
 
 You need Node.js 22.13 or later and pnpm 9.4.0, for example from `npm install --global pnpm@9.4.0`. If your Node.js includes Corepack, `corepack pnpm` works in place of `pnpm`. Run each command on its own line; they are the same in cmd, PowerShell and POSIX shells.

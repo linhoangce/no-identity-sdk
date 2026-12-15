@@ -58,7 +58,7 @@ The agent and provider flow is tested end to end with a synthetic wallet, in pro
 | A personal agent that books for a traveler | `@no-identity/agent`, see the [agent quickstart](/agent-quickstart) |
 | A booking provider that accepts those bookings | `@no-identity/booking-provider`, see the [provider quickstart](/provider-quickstart) |
 
-Both build on `@no-identity/protocol`, `@no-identity/mdoc-request` and `@no-identity/mdoc-verifier`, which you only need directly for custom integrations. The packages are not on npm yet; work from a clone of the repository.
+Both build on `@no-identity/protocol`, `@no-identity/mdoc-request` and `@no-identity/mdoc-verifier`, which you only need directly for custom integrations. All five are on npm: `npm install @no-identity/agent` for an agent, `npm install @no-identity/booking-provider` for a provider.
 
 ## Help wanted
 

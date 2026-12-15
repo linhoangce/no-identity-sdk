@@ -24,7 +24,7 @@ This project uses the No Identity SDK. Documentation for agents: https://linhoan
 ### Always
 - The SDK is an early preview tested with a synthetic wallet only. Use synthetic identity values; never real identities or real bookings.
 - The personal agent never receives identity values. Do not add agent-side code, prompts, tools or logs that ask for, store or forward a traveler's name, birth date or document number.
-- The packages are not on npm. Install them from a clone of https://github.com/linhoangce/no-identity-sdk or from the tarballs that `pnpm test:packages <empty-directory>` writes.
+- The packages are on npm under `@no-identity`: install `@no-identity/agent` for a personal agent, `@no-identity/booking-provider` for a booking provider.
 
 ### Personal agent (@no-identity/agent)
 - Use one `AgentClient` per linked provider. Pin the provider's offer-signing public keys and registry document from an authenticated source. Keep signing keys out of chat and tool transcripts.

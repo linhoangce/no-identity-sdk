@@ -1,0 +1,95 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish to npm
+    runs-on: ubuntu-latest
+    permissions:
+      # Create the GitHub Release.
+      contents: write
+      # npm provenance. Once a trusted publisher is configured for a package on
+      # npmjs.com, the npm CLI uses OIDC instead of NODE_AUTH_TOKEN automatically.
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+      - run: pnpm install --frozen-lockfile
+      - name: Check the tag matches every package version
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const tag = process.env.GITHUB_REF_NAME.replace(/^v/, "");
+            for (const dir of fs.readdirSync("packages")) {
+              const { name, version } = JSON.parse(fs.readFileSync(`packages/${dir}/package.json`, "utf8"));
+              if (version !== tag) throw new Error(`${name} is ${version}, but the tag is ${process.env.GITHUB_REF_NAME}`);
+            }
+            console.log(`All packages are ${tag}.`);
+          '
+      - run: pnpm build
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm example
+      - run: pnpm demo:e2e
+      - name: Pack and verify the tarballs
+        run: node scripts/test-packages.mjs "$RUNNER_TEMP/sdk-packages"
+      # The five tarballs this step publishes are the ones test-packages.mjs just
+      # packed and checked: workspace dependencies are resolved, and each tarball
+      # contains only package.json, README.md, LICENSE and dist/.
+      - name: Publish to npm
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          set -euo pipefail
+          version="${GITHUB_REF_NAME#v}"
+          for name in protocol mdoc-verifier mdoc-request agent booking-provider; do
+            tarball="$RUNNER_TEMP/sdk-packages/artifacts/no-identity-$name-$version.tgz"
+            for attempt in 1 2 3; do
+              if npm publish "$tarball" --access public --provenance; then break; fi
+              if [ "$attempt" = 3 ]; then exit 1; fi
+              sleep 15
+            done
+            # Wait until the registry shows the new version before dependents publish.
+            for attempt in $(seq 1 24); do
+              if npm view "@no-identity/$name@$version" version >/dev/null 2>&1; then break; fi
+              if [ "$attempt" = 24 ]; then
+                echo "@no-identity/$name@$version not visible in the registry yet"
+                exit 1
+              fi
+              sleep 5
+            done
+          done
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          node -e '
+            const fs = require("node:fs");
+            const version = process.env.GITHUB_REF_NAME.replace(/^v/, "");
+            const changelog = fs.readFileSync("CHANGELOG.md", "utf8");
+            const section = changelog.split(/^## /m).slice(1).find(s => s.split("\n", 1)[0].trim() === version);
+            const notes = section ? section.slice(version.length).trim() : `Release ${version}.`;
+            fs.writeFileSync(`${process.env.RUNNER_TEMP}/release-notes.md`, notes);
+          '
+          prerelease=""
+          if [[ "${GITHUB_REF_NAME#v}" == *-* ]]; then prerelease="--prerelease"; fi
+          gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/release-notes.md" $prerelease
