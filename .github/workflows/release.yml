@@ -50,7 +50,9 @@ jobs:
       - run: pnpm example
       - run: pnpm demo:e2e
       - name: Pack and verify the tarballs
-        run: node scripts/test-packages.mjs "$RUNNER_TEMP/sdk-packages"
+        run: |
+          mkdir -p "$RUNNER_TEMP/sdk-packages"
+          node scripts/test-packages.mjs "$RUNNER_TEMP/sdk-packages"
       # The five tarballs this step publishes are the ones test-packages.mjs just
       # packed and checked: workspace dependencies are resolved, and each tarball
       # contains only package.json, README.md, LICENSE and dist/.
