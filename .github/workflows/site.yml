@@ -24,6 +24,9 @@ on:
       - pnpm-lock.yaml
       - pnpm-workspace.yaml
       - .github/workflows/site.yml
+  # A weekly rebuild records the demo again, so its flight date stays a few weeks ahead.
+  schedule:
+    - cron: "23 6 * * 1"
   workflow_dispatch:
 
 permissions:
@@ -49,6 +52,9 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
       - run: pnpm demo:record --check
+      # The deployed site replays a run recorded now, not the committed one, so its dates are current.
+      - if: github.event_name != 'pull_request'
+        run: pnpm demo:record
       - run: pnpm docs:build
       - if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v5

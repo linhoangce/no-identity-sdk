@@ -3,7 +3,7 @@
 ## Unreleased
 
 - `pnpm demo:web`: a local web demo with a phone screen (agent chat, provider share page, simulated wallet consent sheet) next to a live view of every request between traveler, agent, provider and wallet. The wallet screen is a simulation backed by the synthetic wallet.
-- A documentation site and landing page built with VitePress and published to GitHub Pages. The landing page plays a recorded run of the web demo step by step in a loop, and a full-screen version lets visitors take each step; `pnpm demo:record` makes the recording and `--check` keeps it in step with the demo.
+- A documentation site and landing page built with VitePress and published to GitHub Pages. The landing page plays a recorded run of the web demo step by step in a loop, and a full-screen version lets visitors take each step; `pnpm demo:record` makes the recording and `--check` keeps it in step with the demo; each deploy, and a weekly rebuild, replays a freshly recorded run so the flight date stays ahead.
 - Documentation for coding agents: `llms.txt`, `llms-full.txt` and a Markdown copy of every page, linked from each page's `<head>`, and a page with rules to paste into a project's `AGENTS.md`.
 - The demo offer is a domestic flight that asks for given name, family name and date of birth.
 
