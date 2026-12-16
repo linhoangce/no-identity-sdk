@@ -49,6 +49,18 @@ pnpm build
 
 Tests live in each package's `test/` folder. `packages/booking-provider/test/two-service.test.ts` runs the agent against two providers with both wallet profiles and is the best place to see the whole flow. Tests scan everything the agent receives for identity values; keep that property when you add a flow.
 
+## Branches
+
+Work on a branch off `main` named `<prefix>/<short-description>`, in lowercase words joined by hyphens.
+
+| Prefix | For | Example |
+| --- | --- | --- |
+| `feature/` | New behavior or a new capability. | `feature/multipaz-interop-harness` |
+| `fix/` | A correction to existing behavior. | `fix/registry-element-alternatives` |
+| `chore/` | Anything else: documentation, CI, dependencies, releases. | `chore/branch-naming-rules` |
+
+A branch that depends on another unmerged branch starts from that branch, and its pull request targets it until it is merged.
+
 ## Pull requests
 
 - Keep each pull request to one change.
