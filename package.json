@@ -18,6 +18,8 @@
     "demo:provider": "node scripts/pnpm.mjs --filter @no-identity/demo run provider",
     "demo:agent": "node scripts/pnpm.mjs --filter @no-identity/demo run agent",
     "demo:wallet": "node scripts/pnpm.mjs --filter @no-identity/demo run wallet",
+    "demo:multipaz": "node scripts/pnpm.mjs --filter @no-identity/demo run multipaz",
+    "demo:multipaz:e2e": "node scripts/pnpm.mjs --filter @no-identity/demo run multipaz:e2e",
     "demo:web": "node scripts/pnpm.mjs --filter @no-identity/demo run web",
     "demo:e2e": "node scripts/pnpm.mjs --filter @no-identity/demo run e2e",
     "demo:record": "node scripts/pnpm.mjs --filter @no-identity/demo run record",

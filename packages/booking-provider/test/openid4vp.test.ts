@@ -90,10 +90,11 @@ async function setup(options: { origin?: string; signer?: RequestSigner; direct?
   async function submit(url: string, body: unknown) {
     return app.request(url + "/response", { method: "POST", headers: { Origin: origin, "Content-Type": "application/json" }, body: JSON.stringify(body) });
   }
-  async function rejected(url: string, body: unknown, txn: string) {
+  async function rejected(url: string, body: unknown, txn: string, reason?: string) {
     const response = await submit(url, body);
     expect(response.status).toBe(400);
     expect(await response.json()).toEqual({ error: "invalid_response" });
+    if (reason) expect(JSON.parse(logs.at(-1)!)).toEqual({ event: "request_rejected", code: "invalid_response", reason });
     expect((await client.status(txn)).state).toBe("awaiting_approval");
     expect(bookings).toEqual([]);
   }
@@ -135,8 +136,8 @@ describe("[SYN] OpenID4VP service adapter", () => {
     await s2.rejected(c2.url, await s1.answer(v1.jar), c2.txn_id);
     await s1.rejected(c1.url, await s2.answer(v2.jar), c1.txn_id);
     // Correct encryption key/nonce but wrong origin isolates transcript binding from decryption failure.
-    await s2.rejected(c2.url, await s2.answer(v2.jar, { origin: s1.origin }), c2.txn_id);
-    await s1.rejected(c1.url, await s1.answer(v1.jar, { origin: s2.origin }), c1.txn_id);
+    await s2.rejected(c2.url, await s2.answer(v2.jar, { origin: s1.origin }), c2.txn_id, "verifier:device_signature_invalid");
+    await s1.rejected(c1.url, await s1.answer(v1.jar, { origin: s2.origin }), c1.txn_id, "verifier:device_signature_invalid");
   });
 
   it("rejects an earlier view after a newer view", async () => {
@@ -156,7 +157,7 @@ describe("[SYN] OpenID4VP service adapter", () => {
       submission = { protocol, data: { response: await encryptJson(wallet.json, { ...await crypto.subtle.exportKey("jwk", wrongKey.publicKey), kid: wallet.jwk.kid }) } };
     }
     if (reason === "protocol") submission.protocol = "org-iso-mdoc";
-    await h.rejected(created.url, submission, created.txn_id);
+    await h.rejected(created.url, submission, created.txn_id, reason === "issuer" ? "verifier:untrusted_issuer" : undefined);
   });
 
   it("uses shared anchors only when no adapter override is supplied", async () => {

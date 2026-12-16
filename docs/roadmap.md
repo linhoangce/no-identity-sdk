@@ -4,12 +4,12 @@ These are known gaps, roughly in order of how much they block real use. None has
 
 ## Real-wallet verification
 
-No wallet has been tested. Each profile needs someone with the right device and relying-party access to run it and report what happens. See [Testing with a real wallet](wallet-testing.md).
+No wallet app has been tested. Both profiles pass against the wallet code of the Multipaz library, [without a browser or device](wallet-testing.md#multipaz-library-without-a-device). Each profile still needs someone with the right device and relying-party access to run it and report what happens. See [Testing with a real wallet](wallet-testing.md).
 
 - ISO 18013-7 Annex C with Apple Wallet and Safari.
 - Signed OpenID4VP with Google Wallet, sandbox first.
 - The share page in real browsers, same device and cross device.
-- The field mappings in the default registry against real credentials.
+- The field mappings in the default registry against real credentials. For a photo ID, the registry, Apple's documentation and Multipaz disagree on element names and on the shape of the date of birth.
 
 ## Async durable store
 

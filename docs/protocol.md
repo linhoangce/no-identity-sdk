@@ -23,7 +23,7 @@ See the [signed-document schemas](https://github.com/linhoangce/no-identity-sdk/
 
 | Profile | SDK behavior | Verified here |
 | --- | --- | --- |
-| Annex C (`org-iso-mdoc`) | Builds the browser request, decrypts the HPKE response and verifies constrained mdoc presentations. | Synthetic request/verifier and two-provider tests. Apple Wallet, Safari and Apple Business Connect are not certified. |
-| Signed OpenID4VP (`openid4vp-v1-signed`, `dc_api.jwt`) | Builds a signed browser request and verifies encrypted mdoc responses. The Google sandbox adapter is marked test-only. | Synthetic request/verifier and two-provider tests. No Google Wallet sandbox or production relying-party acceptance is claimed. |
+| Annex C (`org-iso-mdoc`) | Builds the browser request, decrypts the HPKE response and verifies constrained mdoc presentations. | Synthetic request/verifier and two-provider tests. A driving licence from the Multipaz library's wallet code, [without a browser or device](wallet-testing.md#multipaz-library-without-a-device). Apple Wallet, Safari and Apple Business Connect are not certified. |
+| Signed OpenID4VP (`openid4vp-v1-signed`, `dc_api.jwt`) | Builds a signed browser request and verifies encrypted mdoc responses. The Google sandbox adapter is marked test-only. | Synthetic request/verifier and two-provider tests. A driving licence from the Multipaz library's wallet code, [without a browser or device](wallet-testing.md#multipaz-library-without-a-device). No Google Wallet sandbox or production relying-party acceptance is claimed. |
 
 The verifier is restricted to its supported algorithms and trust profile. It is not a general-purpose certificate validator and does not implement issuer revocation checking.

@@ -55,6 +55,15 @@ describe("synthetic Annex C dcapi web path (not Apple/Safari output)", () => {
   it("rejects synthetic issuer under unrelated generated CA", async () => {
     await error(verifyDeviceResponse(f.response, { ...options(), trustAnchors: [(await testCa()).certificate.toString("pem")] }), "untrusted_issuer");
   });
+  it("accepts a P-256 document signer under a P-384 IACA", async () => {
+    const g = await synthetic("P-384", "SHA-384");
+    expect(g.ca.certificate.publicKey.algorithm).toMatchObject({ name: "ECDSA", namedCurve: "P-384" });
+    expect(g.ca.certificate.signatureAlgorithm).toMatchObject({ name: "ECDSA", hash: { name: "SHA-384" } });
+    expect(g.signer.publicKey.algorithm).toMatchObject({ name: "ECDSA", namedCurve: "P-256" });
+    const result = await verifyDeviceResponse(g.response, { sessionTranscript: g.transcript, trustAnchors: [new Uint8Array(g.ca.certificate.rawData)], now, expectedDocType: g.docType });
+    expect(result.namespaces[g.ns].given_name).toBe("SYNTHETIC PERSON");
+    await error(verifyDeviceResponse(g.response, { sessionTranscript: g.transcript, trustAnchors: [new Uint8Array((await testCa("P-384", "SHA-384")).certificate.rawData)], now }), "untrusted_issuer");
+  });
   it("rejects a disclosed element outside the requested namespace/element allowlist", async () => {
     await error(verifyDeviceResponse(f.response, { ...options(), requestedElements: {} }), "unrequested_element");
   });

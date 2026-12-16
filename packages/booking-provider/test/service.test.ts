@@ -16,7 +16,10 @@ afterEach(() => {
   for (const observed of observations.splice(0)) {
     const serialized = JSON.stringify(observed);
     for (const value of CANARIES) expect(serialized).not.toContain(value);
-    for (const event of observed.logs as Record<string, unknown>[]) expect(Object.keys(event).filter(key => !["event", "txn_id", "code"].includes(key))).toEqual([]);
+    for (const event of observed.logs as Record<string, unknown>[]) {
+      expect(Object.keys(event).filter(key => !["event", "txn_id", "code", "reason"].includes(key))).toEqual([]);
+      if ("reason" in event) expect(event.reason).toMatch(/^[a-z_]+(:[a-z0-9_.+]+)?$/);
+    }
   }
 });
 class TestClock implements Clock {
@@ -123,7 +126,7 @@ async function setup(options: { retention?: number; foreign?: boolean; docTypes?
     expect(JSON.stringify([...tables.secrets.values()])).not.toContain(accepted.continuation);
     return { created, accepted, disclosed, view };
   }
-  return { app, agent: aliasedAgent, other, stranger, serviceKey, readerCa, issuerCa, wallet, registry, registryDocument, offer, clock, store, sink, request, intent, create, page, submit, status, complete, accept,
+  return { app, agent: aliasedAgent, other, stranger, serviceKey, readerCa, issuerCa, wallet, registry, registryDocument, offer, clock, store, sink, logs: observed.logs, request, intent, create, page, submit, status, complete, accept,
     setCurrent: (value: PublishedOffer | undefined) => { current = value; }, current: () => current };
 }
 
@@ -350,7 +353,11 @@ describe("wallet ingress rejection is uniform and non-mutating", () => {
     expect(h.store.transaction(t => t.identities.size)).toBe(0);
     expect(h.sink.calls).toBe(0);
   });
-  it.each(["origin", "stale", "device_origin", "extra", "missing", "format", "issuer", "signature", "malformed", "no_request", "expired"])("rejects %s", async reason => {
+  it.each([
+    ["origin", "origin_mismatch"], ["stale", "verifier:decrypt_failed"], ["device_origin", "verifier:device_signature_invalid"], ["extra", "verifier:unrequested_element"],
+    ["missing", "missing_element:person.given_name"], ["format", "value_format:person.given_name"], ["issuer", "verifier:untrusted_issuer"], ["signature", "verifier:device_signature_invalid"],
+    ["malformed", "malformed_body"], ["no_request", "no_pending_request"], ["expired", "share_unavailable"],
+  ])("rejects %s", async (reason, logged) => {
     const h = await setup(); const created = (await h.create()).data;
     const view = await h.page(created.share);
     const opts: WalletOptions = { values: VALUES };
@@ -368,9 +375,17 @@ describe("wallet ingress rejection is uniform and non-mutating", () => {
     const before = h.store.transaction(t => t.transactions.get(created.txn_id)!);
     const response = await h.submit(created.share, body, reason === "origin" ? "https://other.synthetic.example" : ORIGIN);
     expect(response.response.status).toBe(400); expect(response.data).toEqual({ error: "invalid_response" });
+    expect(h.logs.at(-1)).toEqual({ event: "request_rejected", code: "invalid_response", reason: logged });
     expect(h.store.transaction(t => t.transactions.get(created.txn_id)!)).toEqual(before);
     expect(h.store.transaction(t => t.identities.size)).toBe(0); expect(h.sink.calls).toBe(0);
     expect((await h.status(created.txn_id)).data.state).toBe(reason === "expired" ? "expired" : "awaiting_approval");
+  });
+  it("logs one verifier code per attempted document type, in attempt order", async () => {
+    const h = await setup({ docTypes: [PHOTO_ID, MDL], distinctAnchors: true }); const created = (await h.create()).data;
+    const view = await h.page(created.share);
+    const response = await h.submit(created.share, await h.wallet(view.digital, ORIGIN, { values: VALUES, docType: MDL, corruptSignature: true }));
+    expect(response.response.status).toBe(400); expect(response.data).toEqual({ error: "invalid_response" });
+    expect(h.logs.at(-1)).toEqual({ event: "request_rejected", code: "invalid_response", reason: "verifier:untrusted_issuer+device_signature_invalid" });
   });
   it("rejects page query parameters, expired links, and acceptance races", async () => {
     const h = await setup(); const created = (await h.create()).data;
