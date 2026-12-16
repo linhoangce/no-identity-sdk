@@ -23,7 +23,13 @@ const sidebar: DefaultTheme.SidebarItem[] = [
       { text: "JSON Schemas", link: `${repo}/tree/main/docs/schemas` },
     ],
   },
-  { text: "Testing", items: [{ text: "Testing with a real wallet", link: "/wallet-testing" }] },
+  {
+    text: "Testing",
+    items: [
+      { text: "Testing with a real wallet", link: "/wallet-testing" },
+      { text: "Testing on an Android emulator", link: "/emulator-testing" },
+    ],
+  },
   {
     text: "Project",
     items: [
@@ -68,6 +74,7 @@ export default defineConfig({
       "/protocol": "The no-identity/0.2 routes, request proofs, transaction states and the supported wallet profiles.",
       [`${repo}/tree/main/docs/schemas`]: "JSON Schemas for the signed documents and the wire messages.",
       "/wallet-testing": "How to run the demo provider against a real wallet (the Multipaz Test App, Apple Wallet or Google Wallet), how to read a rejected wallet response, and what to report.",
+      "/emulator-testing": "Verified reproduction of the full wallet flow on an Android emulator: AVD setup, Google account and lockscreen requirements, Chrome 141+, the Multipaz Test App, adb reverse and troubleshooting.",
       "/roadmap": "Known gaps: real-wallet verification, a durable store, agent linking, agent state persistence, revocation checking and an MCP tool wrapper.",
       [`${repo}/blob/main/CONTRIBUTING.md`]: "Ground rules, setup, commands and pull request requirements.",
       [`${repo}/blob/main/SECURITY.md`]: "How to report a vulnerability, and the security model.",
