@@ -4,12 +4,14 @@
 
 import { z } from "zod";
 import { contentHash } from "./canonical.ts";
-import { FIELD_ID, type FieldRegistry } from "./fields.ts";
+import { FIELD_ID, distinctElements, type FieldRegistry } from "./fields.ts";
 
 export const SPEC = "no-identity/0.2";
 export const OFFER_TYP = "no-identity-offer+jwt";
 export const INTENT_TYP = "no-identity-booking-intent+jwt";
 export const MAX_INTENT_LIFETIME_SECONDS = 600;
+/** Per document type, the most combinations of alternative elements an offer's fields may have. */
+export const MAX_ELEMENT_COMBINATIONS = 64;
 
 export const OfferDocument = z
   .object({
@@ -40,12 +42,17 @@ export const offerHash = (offer: OfferDocument): string => contentHash(offer);
 export type OfferProblem =
   | { code: "duplicate_field"; field: string }
   | { code: "unknown_field"; field: string }
-  | { code: "unmapped_field"; field: string; doc_type: string };
+  | { code: "unmapped_field"; field: string; doc_type: string }
+  | { code: "too_many_alternatives"; field: string; doc_type: string };
 
-/** Every required field must be known, and every accepted document type must be able to supply it. */
+/**
+ * Every required field must be known, every accepted document type must be able to supply it, and
+ * the combinations of alternative elements per document type must stay within MAX_ELEMENT_COMBINATIONS.
+ */
 export function checkOfferFields(offer: OfferDocument, registry: FieldRegistry): OfferProblem[] {
   const problems: OfferProblem[] = [];
   const seen = new Set<string>();
+  const combinations = new Map<string, number>();
   for (const field of offer.required_fields) {
     if (seen.has(field)) problems.push({ code: "duplicate_field", field });
     seen.add(field);
@@ -54,7 +61,11 @@ export function checkOfferFields(offer: OfferDocument, registry: FieldRegistry):
       continue;
     }
     for (const docType of offer.accepted_doc_types) {
-      if (!registry.elementsFor(field, docType)) problems.push({ code: "unmapped_field", field, doc_type: docType });
+      const sources = registry.elementsFor(field, docType);
+      if (!sources) { problems.push({ code: "unmapped_field", field, doc_type: docType }); continue; }
+      const before = combinations.get(docType) ?? 1, after = before * distinctElements(sources).length;
+      combinations.set(docType, after);
+      if (before <= MAX_ELEMENT_COMBINATIONS && after > MAX_ELEMENT_COMBINATIONS) problems.push({ code: "too_many_alternatives", field, doc_type: docType });
     }
   }
   return problems;

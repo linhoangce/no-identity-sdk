@@ -10,11 +10,11 @@ import type { Clock } from "./clock.ts";
 import { signJws, verifyJws } from "./jws.ts";
 import type { SigningKey } from "./keys.ts";
 import type { JtiStore } from "./proof.ts";
-import { FieldRegistry } from "./fields.ts";
+import { FieldRegistry, distinctElements, sourcesFor, type ElementSource, type MdocElement } from "./fields.ts";
 import { INTENT_TYP, MAX_INTENT_LIFETIME_SECONDS, OFFER_TYP, OfferDocument, SPEC, checkOfferFields, offerHash, type OfferProblem } from "./offer.ts";
 
-export { FieldRegistry, type FieldEntry, type RegistryDocument } from "./fields.ts";
-export { OfferDocument, SPEC, OFFER_TYP, INTENT_TYP, MAX_INTENT_LIFETIME_SECONDS, offerHash, checkOfferFields, type OfferProblem } from "./offer.ts";
+export { FieldRegistry, MAX_ELEMENT_SOURCES, distinctElements, sourcesFor, type ElementSource, type FieldEntry, type MdocElement, type RegistryDocument } from "./fields.ts";
+export { OfferDocument, SPEC, OFFER_TYP, INTENT_TYP, MAX_ELEMENT_COMBINATIONS, MAX_INTENT_LIFETIME_SECONDS, offerHash, checkOfferFields, type OfferProblem } from "./offer.ts";
 export { canonicalJson } from "./canonical.ts";
 
 /** Matches the JWS verifier's tolerance; an intent may not claim to be issued later than this. */
@@ -52,13 +52,25 @@ export async function publishOffer(input: unknown, opts: { key: SigningKey; regi
   return { offer, offer_sha256, jws };
 }
 
-/** The mdoc elements to request for an accepted offer and the document type the user presents. */
-export function requestedElements(offer: OfferDocument, registry: FieldRegistry, docType: string): { field: string; namespace: string; element: string }[] {
+export interface RequestedField {
+  field: string;
+  /** Registry entries that can supply the field, most preferred first. */
+  sources: readonly ElementSource[];
+  /** The distinct elements of `sources`, in the same order. */
+  elements: readonly MdocElement[];
+}
+
+/**
+ * What to request for an accepted offer and the document type the user presents: one entry per
+ * required field. Any one of a field's sources supplies it. With `protocol`, only the sources a
+ * request in that Digital Credentials protocol uses.
+ */
+export function requestedFields(offer: OfferDocument, registry: FieldRegistry, docType: string, protocol?: string): RequestedField[] {
   if (!offer.accepted_doc_types.includes(docType)) throw new OfferRejected(`document type ${docType} is not accepted for this offer`);
-  return offer.required_fields.flatMap((field) => {
-    const els = registry.elementsFor(field, docType);
-    if (!els) throw new OfferRejected([{ code: "unmapped_field", field, doc_type: docType }]);
-    return els.map((e) => ({ field, ...e }));
+  return offer.required_fields.map((field) => {
+    const sources = sourcesFor(registry.elementsFor(field, docType) ?? [], protocol);
+    if (!sources.length) throw new OfferRejected([{ code: "unmapped_field", field, doc_type: docType }]);
+    return { field, sources: [...sources], elements: distinctElements(sources) };
   });
 }
 

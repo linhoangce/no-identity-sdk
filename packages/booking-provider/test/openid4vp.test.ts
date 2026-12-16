@@ -1,7 +1,8 @@
 import { runInNewContext } from "node:vm";
 import { decodeJwt } from "jose";
+import { Tag } from "cbor-x";
 import { afterEach, describe, expect, it } from "vitest";
-import { DEFAULT_FIELD_REGISTRY, FieldRegistry, MDL, publishOffer, generateSigningKey, type Clock } from "@no-identity/protocol";
+import { DEFAULT_FIELD_REGISTRY, FieldRegistry, MDL, PHOTO_ID, publishOffer, generateSigningKey, type Clock } from "@no-identity/protocol";
 import { AgentClient, shareButton } from "@no-identity/agent";
 import { webCryptoReaderAuthSigner, type AppleWalletRequest, type RequestSigner } from "@no-identity/mdoc-request";
 import { createAnnexCAdapter, createBookingService, createOpenId4VpAdapter, MemoryTransactionStore, type BookingServiceConfig, type PresentationAdapter, type Reservation } from "../src/index.ts";
@@ -24,7 +25,7 @@ afterEach(() => {
   }
 });
 
-async function setup(options: { origin?: string; signer?: RequestSigner; direct?: boolean; mixed?: boolean; untrusted?: boolean; fallbackAnchors?: boolean } = {}) {
+async function setup(options: { origin?: string; signer?: RequestSigner; direct?: boolean; mixed?: boolean; untrusted?: boolean; fallbackAnchors?: boolean; docTypes?: string[]; fields?: string[]; everyProtocol?: boolean } = {}) {
   const origin = options.origin ?? "https://s1.synthetic.example", serviceName = "Synthetic <Ferry> & Co";
   const registryDocument = structuredClone(DEFAULT_FIELD_REGISTRY);
   for (const field of registryDocument.fields) {
@@ -32,22 +33,24 @@ async function setup(options: { origin?: string; signer?: RequestSigner; direct?
       field.elements[ID_PASS] = structuredClone(field.elements[MDL]);
       field.format = "[A-Za-z_ ]{1,100}";
     }
+    if (options.everyProtocol) for (const sources of Object.values(field.elements)) for (const source of sources) delete source.protocols;
   }
   const registry = FieldRegistry.load(registryDocument);
   const serviceKey = await generateSigningKey(), agentKey = await generateSigningKey();
   const source = await synthetic(), readerCa = await testCa(), issuerCa = await testCa();
   const reader = await certificate(readerCa, "Reader");
   const signer = options.signer ?? webCryptoReaderAuthSigner(reader.keys.privateKey, [new Uint8Array(reader.cert.rawData)]);
-  const googleAnchors = { [ID_PASS]: [new Uint8Array(source.ca.certificate.rawData)] };
+  const docTypes = options.docTypes ?? [ID_PASS, ...(options.mixed ? [MDL] : [])];
+  const anchors = Object.fromEntries(docTypes.filter(docType => docType !== MDL).map(docType => [docType, [new Uint8Array(source.ca.certificate.rawData)]]));
   const gw = createOpenId4VpAdapter({
     signer, trustMode: options.direct ? "google-direct-rp" : "google-sandbox", rpMetadata: new Uint8Array([1, 2, 3]),
-    ...(options.fallbackAnchors ? {} : { trustAnchors: options.untrusted ? {} : googleAnchors }),
+    ...(options.fallbackAnchors ? {} : { trustAnchors: options.untrusted ? {} : anchors }),
   });
   const annex = createAnnexCAdapter({ readerAuthSigner: webCryptoReaderAuthSigner(reader.keys.privateKey, [new Uint8Array(reader.cert.rawData)]) });
   const published = await publishOffer({
     spec: "no-identity/0.2", offer_id: "synthetic-openid-" + new URL(origin).hostname, version: 1, service: { id: origin, name: serviceName },
     title: "Synthetic OpenID ferry", terms: { summary: "Synthetic only", date: "2029-02-01", price: { amount: "29.00", currency: "USD" } },
-    required_fields: ["person.given_name", "person.family_name"], accepted_doc_types: [ID_PASS, ...(options.mixed ? [MDL] : [])],
+    required_fields: options.fields ?? ["person.given_name", "person.family_name"], accepted_doc_types: docTypes,
     retention_days: 1, expires_at: clock.nowSeconds() + 3600,
   }, { key: serviceKey, registry, clock });
   const bookings: Reservation[] = [], received: string[] = [], logs: string[] = [];
@@ -57,7 +60,7 @@ async function setup(options: { origin?: string; signer?: RequestSigner; direct?
     catalogOffers: () => [published], registry, registryDocument, linkedAgentKeys: [agentKey.publicJwk],
     presentation: options.mixed ? [gw, annex] : [gw], environment: "test",
     // Deliberately include the Google issuer here: an explicit adapter override must not merge it.
-    trustAnchors: { ...googleAnchors, [MDL]: [new Uint8Array(issuerCa.certificate.rawData)] },
+    trustAnchors: { ...anchors, [MDL]: [new Uint8Array(issuerCa.certificate.rawData)] },
     store: new MemoryTransactionStore(),
     sink: { async reserve(r) { bookings.push(r); }, async lookup(key) { return bookings.some(b => b.reservation_key === key); } },
     clock, shareTtlSeconds: 900, continuationTtlSeconds: 900, log: event => { logs.push(JSON.stringify(event)); },
@@ -115,6 +118,38 @@ describe("[SYN] OpenID4VP service adapter", () => {
     expect(h.bookings).toHaveLength(1);
     expect(h.bookings[0]!.passenger).toEqual({ "person.given_name": "SYNTHETIC given_name", "person.family_name": "SYNTHETIC family_name" });
     expect(h.config.store.transaction(t => t.identities.get(created.txn_id))).toEqual(h.bookings[0]!.passenger);
+  });
+
+  // The default registry asks an OpenID4VP wallet for the plain photo ID names only; with every name
+  // allowed for OpenID4VP, the request carries claim_sets and the wallet answers the first set it can satisfy.
+  it.each([
+    ["Google's photo ID pass", ["given_name", "family_name", "birth_date"], false, false],
+    ["Multipaz", ["given_name", "family_name", "birth_date"], true, false],
+    ["Apple's documentation, with claim_sets", ["given_name_unicode", "family_name_unicode", "birth_date"], true, true],
+  ])("books a photo ID shaped as in %s", async (_, holds, nested, everyProtocol) => {
+    const h = await setup({ docTypes: [PHOTO_ID], fields: ["person.given_name", "person.family_name", "person.birth_date"], everyProtocol });
+    const created = await h.create(), view = await h.page(created.url);
+    const birth = new Tag("1990-02-03", 1004);
+    expect(Object.hasOwn((decodeJwt(view.jar).dcql_query as any).credentials[0], "claim_sets")).toBe(everyProtocol);
+    const submission = await h.answer(view.jar, { selectDocType: PHOTO_ID, holds, values: { birth_date: nested ? new Map([["birth_date", birth]]) : birth } });
+    assertSchema("share-response-submission", submission);
+    expect((await h.submit(created.url, submission)).status).toBe(200);
+    expect((await h.client.advance(created.txn_id)).state).toBe("completed");
+    expect(h.bookings[0]!.passenger).toEqual({ "person.given_name": `SYNTHETIC ${holds[0]}`, "person.family_name": `SYNTHETIC ${holds[1]}`, "person.birth_date": "1990-02-03" });
+  });
+
+  it("rejects a photo ID response that satisfies no alternative of a required field", async () => {
+    const h = await setup({ docTypes: [PHOTO_ID], fields: ["person.given_name", "person.family_name"] });
+    const created = await h.create(), view = await h.page(created.url);
+    const submission = await h.answer(view.jar, { selectDocType: PHOTO_ID, omitElements: ["given_name"] });
+    await h.rejected(created.url, submission, created.txn_id, "verifier:malformed");
+  });
+
+  it("rejects a photo ID date of birth it cannot read in either shape", async () => {
+    const h = await setup({ docTypes: [PHOTO_ID], fields: ["person.given_name", "person.birth_date"] });
+    const created = await h.create(), view = await h.page(created.url);
+    const submission = await h.answer(view.jar, { selectDocType: PHOTO_ID, values: { birth_date: new Map([["approximate_mask", "00001111"]]) } });
+    await h.rejected(created.url, submission, created.txn_id, "value_type:person.birth_date");
   });
 
   it("keeps mixed request order and completes with the Apple fixture", async () => {

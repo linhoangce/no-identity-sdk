@@ -58,6 +58,6 @@ describe("[SYN] OpenID4VP transcript and JWE primitives", () => {
     await expect(decryptOpenId4VpResponse(jwe, { recipientKey: recipient })).rejects.toMatchObject({ code: "malformed" });
   });
   it.each([null, [], {}, { response: 3 }, { response: "jwe", extra: true }])("rejects malformed DC API submission %j", async data => {
-    await expect(verifyOpenId4VpResponse(data, { nonce: "nonce", encryptionKeyPair: recipient, kid: "key", jwkThumbprint: new Uint8Array(32), credentialIds: {}, requestedElements: {}, origin: "https://synthetic.example", trustAnchors: {} })).rejects.toMatchObject({ code: "malformed" });
+    await expect(verifyOpenId4VpResponse(data, { nonce: "nonce", encryptionKeyPair: recipient, kid: "key", jwkThumbprint: new Uint8Array(32), credentialIds: {}, requestedElements: {}, requiredElements: {}, origin: "https://synthetic.example", trustAnchors: {} })).rejects.toMatchObject({ code: "malformed" });
   });
 });

@@ -201,7 +201,10 @@ export interface OpenId4VpState {
   kid: string;
   jwkThumbprint: Uint8Array;
   credentialIds: Record<string, string>;
+  /** Every element name the request asked for, per docType and namespace. The response may not contain others. */
   requestedElements: Record<string, Record<string, string[]>>;
+  /** Per docType, one entry per required field listing the elements that can supply it. The response must carry at least one of each entry. */
+  requiredElements: Record<string, { namespace: string; element: string }[][]>;
 }
 export async function openId4VpSessionTranscript(options: { origin: string; nonce: string; jwkThumbprint: Uint8Array }): Promise<Uint8Array> {
   // Raw RFC 7638 SHA-256 digest as a CBOR bstr, per OpenID4VP 1.0 §B.2.6.2.
@@ -247,8 +250,9 @@ export async function verifyOpenId4VpResponse(data: unknown, options: OpenId4VpV
       expectedDocType: docType, requestedElements: requested,
       trustAnchors: options.trustAnchors[docType] ?? [], now: options.now,
     });
-    for (const [ns, elements] of Object.entries(requested)) for (const element of elements) {
-      if (!Object.hasOwn(result.namespaces[ns] ?? {}, element)) fail("malformed");
+    if (!Object.hasOwn(options.requiredElements, docType)) fail("malformed");
+    for (const alternatives of options.requiredElements[docType]) {
+      if (!alternatives.some(({ namespace, element }) => Object.hasOwn(result.namespaces[namespace] ?? {}, element))) fail("malformed");
     }
     return result;
   });

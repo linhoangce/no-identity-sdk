@@ -60,7 +60,7 @@ Result of the run on 2026-12-15 (Multipaz 0.102.0, Node.js 24.11, Windows):
 | Driving licence: given name, family name, date of birth | Booked | Booked |
 | Driving licence: also nationality and licence number | Booked | Booked |
 | Offer accepts a driving licence or a photo ID | Booked, with the driving licence | Booked, with the driving licence |
-| Photo ID only | Rejected: `missing_element:person.given_name` | The wallet declines: no document matches |
+| Photo ID only | Booked | Booked |
 | Wallet told the page has another origin | The wallet declines: reader authentication does not verify | Rejected: `verifier:device_signature_invalid` |
 | Issuer the provider does not trust | Rejected: `verifier:untrusted_issuer` | Rejected: `verifier:untrusted_issuer` |
 
@@ -69,7 +69,8 @@ In every booked case the agent's output was checked for the disclosed values and
 What this shows:
 
 - Multipaz accepts the SDK's requests. For Annex C it verifies the reader authentication signature over the session transcript it computes itself. For OpenID4VP it verifies the request object's signature and certificate chain.
-- The SDK's verifier accepts Multipaz's responses: HPKE and JWE decryption, the issuer chain up to a P-384 IACA with a path length of zero, the device signature over both session transcripts, and the date and text values of the driving licence.
+- The SDK's verifier accepts Multipaz's responses: HPKE and JWE decryption, the issuer chain up to a P-384 IACA with a path length of zero, the device signature over both session transcripts, and the date and text values of the driving licence and the photo ID, including the photo ID's nested date of birth.
+- Multipaz answers a signed OpenID4VP photo ID query that uses `claim_sets` with the first set it can satisfy. That was seen in an earlier run the same day, while the `_unicode` names were still requested over OpenID4VP; the default registry no longer sends `claim_sets`.
 - A response made for another origin, or issued under another IACA, is refused.
 
 What it does not show:
@@ -78,7 +79,24 @@ What it does not show:
 - Anything about Apple Wallet or Google Wallet. Multipaz follows the published specifications, as this SDK does, so agreement between the two says nothing about a vendor's own reading of them.
 - Multipaz 0.102.0 does not check `expected_origins` or how `client_id` is bound to the certificate. Its release notes say 0.103.0 does; the wallet here stays on 0.102.0 until 0.103.0 has been published for seven days.
 
-**Open question on the photo ID.** The registry asks a photo ID for `given_name_unicode`, `family_name_unicode` and `birth_date` in `org.iso.23220.1`. Multipaz's photo ID follows a later ISO/IEC 23220 draft: it has `given_name` and `family_name`, and its `birth_date` is a map that holds the date, not a date. Apple's page for [`PKIdentityPhotoIDDescriptor`](https://developer.apple.com/documentation/passkit/pkidentityphotoiddescriptor) lists `given_name_unicode` and `family_name_unicode`, and `birth_date_unicode` for the date of birth. Which names and shapes a real photo ID uses is not confirmed, so the registry is unchanged.
+**The photo ID's element names.** The sources disagree. In `org.iso.23220.1`:
+
+| Source | Given and family name | Date of birth |
+| --- | --- | --- |
+| Apple, [Verifying a mobile document from a passport](https://developer.apple.com/documentation/identitydocumentservices/verifying-a-mobile-document-from-a-passport) | `given_name_unicode`, `family_name_unicode` | `birth_date`, an object that holds the date |
+| Google, [ID pass with the photo ID document type](https://developers.google.com/wallet/identity/verify/supported-credential-attributes) | `given_name`, `family_name` | `birth_date`, shape not documented |
+| Multipaz 0.102.0 | `given_name`, `family_name` | `birth_date`, an object that holds the date |
+
+Apple's [`PKIdentityPhotoIDDescriptor`](https://developer.apple.com/documentation/passkit/pkidentityphotoiddescriptor) page names the date of birth `birth_date_unicode`, which its response documentation does not; the registry does not request it. Apple and Google also document `_latin1` names, which the registry leaves out so that a wallet holding every variant discloses fewer of them.
+
+Since registry version 3 the photo ID lists, most preferred first, `given_name_unicode` then `given_name`, `family_name_unicode` then `family_name`, and `birth_date` read as a date then `birth_date` read through its inner `birth_date`. The provider takes the first one that is disclosed, readable and in the field's format. An approximate-date mask next to the nested date is ignored.
+
+The `_unicode` names are marked for Annex C only, because each profile reaches different wallets:
+
+- **Annex C** asks for both names of each field. Apple Wallet is reached on the web only through this profile. ISO/IEC 18013-5 (8.3.2.1.2.1) says a wallet "shall ignore all unknown data elements" in a request and may report a requested element it does not return as "data not returned". Apple's [`PKIdentityPhotoIDDescriptor`](https://developer.apple.com/documentation/passkit/pkidentityphotoiddescriptor) page says "the response contains the corresponding elements present in the user's identity document". Multipaz behaves that way. A wallet that holds both names of a field discloses both, and the provider keeps one.
+- **Signed OpenID4VP** asks for the plain names only, so the photo ID query has one claim per field and no DCQL `claim_sets`. That matters because OpenID4VP 1.0 (6.4.1) has a wallet decline a credential unless it holds every listed claim, and not every wallet reads `claim_sets`. Google's pages do not mention it, and MATTR documents that its Android SDK ignores it. Google's photo ID pass and Multipaz use the plain names. A registry that lists alternatives for OpenID4VP still gets `claim_sets`.
+
+Not confirmed: which names and date shape a real photo ID carries; whether the certificate Apple Business Connect issues, or Safari, limits which elements a website may request, so that a request listing `given_name` beside `given_name_unicode` is refused; and how Google Wallet handles `claim_sets` from a registry that uses them. Requests for a driving licence or a Google ID pass are unchanged.
 
 To run one step at a time:
 
@@ -138,7 +156,7 @@ Variations of the provider command. All keep `--reader-key` and `--reader-chain`
 | OpenID4VP, mDL | `--profile openid4vp --trust-mode google-direct-rp --trust-anchor org.iso.18013.5.1.mDL=<anchor>` | The agent prints a booking locator. `google-direct-rp` only leaves out the Google sandbox notice on the share page. |
 | Wrong trust anchor | Annex C with `--trust-anchor org.iso.18013.5.1.mDL=.demo/issuer-ca.pem` | The provider logs `request_rejected invalid_response (verifier:untrusted_issuer)` and nothing is booked. |
 | Declined | Annex C, cancel in the wallet | The page shows "Unable to accept identity.", the agent keeps waiting and nothing is recorded. |
-| Photo ID | Either profile with `--doc-type org.iso.23220.photoid.1 --trust-anchor org.iso.23220.photoid.1=<anchor>` | Whether the registry's element names for that document type match the test document. |
+| Photo ID | Either profile with `--doc-type org.iso.23220.photoid.1 --trust-anchor org.iso.23220.photoid.1=<anchor>` | Which of the registry's alternative element names for that document type the test document returns. |
 | More fields | Add `--field` for each default field and for `person.nationality` or `document.driving_licence_number` | A `value_format:<field id>` rejection means the registry's format does not fit the wallet's value. |
 | Whole flow | `pnpm demo:web` with the Annex C flags, then open the `Playground:` link on the phone | The share link opens the provider's page in a new tab and the booking completes. |
 
@@ -163,16 +181,15 @@ A reason is one of the fixed words below, a verifier error code or a registry fi
 | `protocol_not_offered` | The response names a protocol the share page did not offer. |
 | `verifier:<code>` | The verifier refused the response; the codes are in the next table. With Annex C and several accepted document types there is one code per type, in the offer's order, joined with `+`. |
 | `adapter_error` | Verification failed with an error that is not a verifier error code. |
-| `missing_element:<field id>` | The verified document does not disclose an element requested for that field. |
-| `value_type:<field id>` | The element's value is of a type the provider cannot read as text. |
-| `value_format:<field id>` | The value does not match the field's format in the registry. |
-| `value_conflict:<field id>` | Two elements mapped to that field hold different values. |
+| `missing_element:<field id>` | The verified document discloses none of the elements the registry lists for that field. |
+| `value_type:<field id>` | At least one of the field's elements was disclosed, but none holds a value the provider can read as text at the registry's path. |
+| `value_format:<field id>` | At least one of the field's elements was read, but none matches the field's format in the registry. |
 | `superseded` | The share page was opened again while this response was being verified. |
 
 | Verifier code | First thing to check |
 | --- | --- |
 | `decrypt_failed` | The response does not decrypt: it answers an earlier view of the share page, or the HPKE or JWE parameters differ (`kid`, compression, the origin the browser reported). |
-| `malformed` | The shape of the response envelope or of the `DeviceResponse`: its status, or a document count other than one. For OpenID4VP also a `vp_token` that is not one presentation of the requested credential, or a requested element that is absent. |
+| `malformed` | The shape of the response envelope or of the `DeviceResponse`: its status, or a document count other than one. For OpenID4VP also a `vp_token` that is not one presentation of the requested credential, or a required field with none of its alternative elements present. |
 | `unsupported_alg` | A signature, key or digest algorithm other than ES256 with P-256 and SHA-256, or a JWE other than `ECDH-ES` with `A128GCM`. |
 | `untrusted_issuer` | The issuer's certificate chain does not end at a `--trust-anchor` for that document type. |
 | `issuer_signature_invalid`, `digest_mismatch` | The issuer-signed data does not verify. |

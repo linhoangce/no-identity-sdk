@@ -3,7 +3,7 @@ import { webcrypto } from "node:crypto";
 import { beforeAll, describe, expect, it } from "vitest";
 import { Encoder, Decoder, Tag } from "cbor-x";
 import { X509Certificate, X509CertificateGenerator, BasicConstraintsExtension, KeyUsagesExtension, KeyUsageFlags } from "@peculiar/x509";
-import { DEFAULT_FIELD_REGISTRY, FieldRegistry, MDL, OfferDocument } from "@no-identity/protocol";
+import { DEFAULT_FIELD_REGISTRY, FieldRegistry, MDL, PHOTO_ID, OfferDocument } from "@no-identity/protocol";
 import { dcApiSessionTranscript, buildDcApiEncryptionInfo, decryptDcApiResponse, verifyDeviceResponse } from "@no-identity/mdoc-verifier";
 import { synthetic } from "../../mdoc-verifier/test/synthetic.ts";
 import { buildAppleWalletRequest, webCryptoReaderAuthSigner, MdocRequestError, type AppleWalletRequestOptions, type AppleWalletRequest, type ReaderAuthSigner } from "../src/index.ts";
@@ -94,6 +94,17 @@ describe("offline synthetic Apple Wallet web request builder", () => {
     }
     expect(Buffer.from(result.sessionTranscript)).toEqual(Buffer.from(await dcApiSessionTranscript({ encryptionInfo: result.digital.data.encryptionInfo, origin: "https://synthetic.example" })));
     expect(result.digital.data.encryptionInfo).toBe(buildDcApiEncryptionInfo({ nonce: result.nonce, recipientPublicKey }));
+  });
+  it("requests every alternative element of a photo ID field once, and an mDL as before", async () => {
+    const photoOffer = { ...offer, required_fields: ["person.given_name", "person.family_name", "person.birth_date"], accepted_doc_types: [PHOTO_ID] };
+    const result = await buildAppleWalletRequest(options({ offer: photoOffer }));
+    const elements = ["given_name_unicode", "given_name", "family_name_unicode", "family_name", "birth_date"];
+    expect(result.requestedElements).toEqual({ [PHOTO_ID]: { "org.iso.23220.1": elements } });
+    const item = decode(documents(result)[0].get("itemsRequest").value);
+    expect([...item.get("nameSpaces").keys()]).toEqual(["org.iso.23220.1"]);
+    expect([...item.get("nameSpaces").get("org.iso.23220.1").keys()]).toEqual(elements);
+    const mdl = await buildAppleWalletRequest(options({ offer: { ...photoOffer, accepted_doc_types: [MDL] } }));
+    expect(mdl.requestedElements).toEqual({ [MDL]: { "org.iso.18013.5.1": ["given_name", "family_name", "birth_date"] } });
   });
   it("supports a selected docType subset and explicit version without altering registry sources", async () => {
     const result = await buildAppleWalletRequest(options({ docTypes: [foreignType], version: "synthetic-next" }));
