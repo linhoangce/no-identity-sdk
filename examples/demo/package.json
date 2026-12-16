@@ -10,6 +10,8 @@
     "provider": "tsx src/provider.ts",
     "agent": "tsx src/agent.ts",
     "wallet": "tsx src/wallet.ts",
+    "multipaz": "tsx src/multipaz.ts",
+    "multipaz:e2e": "tsx src/multipaz-e2e.ts",
     "web": "tsx src/web.ts",
     "e2e": "tsx src/e2e.ts",
     "record": "tsx src/record.ts",

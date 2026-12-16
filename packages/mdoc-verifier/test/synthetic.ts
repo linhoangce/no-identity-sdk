@@ -12,13 +12,15 @@ export const enc = (v: unknown): Uint8Array => encoder.encode(v);
 export const dec = (v: Uint8Array): any => new Decoder({ mapsAsObjects: false, copyBuffers: true }).decode(v);
 export const hash = async (v: Uint8Array) => new Uint8Array(await crypto.subtle.digest("SHA-256", Uint8Array.from(v).buffer));
 export const hpke = () => new CipherSuite({ kem: new DhkemP256HkdfSha256(), kdf: new HkdfSha256(), aead: new Aes128Gcm() });
-export const ecKey = () => crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
-export async function testCa() {
-  const keys = await ecKey();
+type Curve = "P-256" | "P-384";
+type Digest = "SHA-256" | "SHA-384";
+export const ecKey = (curve: Curve = "P-256") => crypto.subtle.generateKey({ name: "ECDSA", namedCurve: curve }, true, ["sign", "verify"]);
+export async function testCa(curve: Curve = "P-256", digest: Digest = "SHA-256") {
+  const keys = await ecKey(curve);
   const certificate = await X509CertificateGenerator.createSelfSigned({
     name: "CN=Synthetic Test IACA", keys, serialNumber: "01",
     notBefore: new Date("2020-01-01"), notAfter: new Date("2100-01-01"),
-    signingAlgorithm: { name: "ECDSA", hash: "SHA-256" },
+    signingAlgorithm: { name: "ECDSA", hash: digest },
     extensions: [new BasicConstraintsExtension(true, 1, true), new KeyUsagesExtension(KeyUsageFlags.keyCertSign, true)],
   }, crypto);
   return { keys, certificate };
@@ -28,13 +30,14 @@ export async function sign(payload: Uint8Array, key: CryptoKey, headers = new Ma
   const signature = new Uint8Array(await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, key, Uint8Array.from(enc(["Signature1", protectedBytes, new Uint8Array(), payload])).buffer));
   return [protectedBytes, headers, payload, signature];
 }
-export async function synthetic() {
-  const ca = await testCa(), signer = await ecKey(), device = await ecKey();
+// The curve and digest are the issuing CA's. The document signer and device keys are always P-256.
+export async function synthetic(curve: Curve = "P-256", digest: Digest = "SHA-256") {
+  const ca = await testCa(curve, digest), signer = await ecKey(), device = await ecKey();
   const certificate = await X509CertificateGenerator.create({
     subject: "CN=Synthetic Document Signer", issuer: ca.certificate.subject,
     publicKey: signer.publicKey, signingKey: ca.keys.privateKey, serialNumber: "02",
     notBefore: new Date("2020-01-01"), notAfter: new Date("2100-01-01"),
-    signingAlgorithm: { name: "ECDSA", hash: "SHA-256" },
+    signingAlgorithm: { name: "ECDSA", hash: digest },
     extensions: [new BasicConstraintsExtension(false), new KeyUsagesExtension(KeyUsageFlags.digitalSignature, true)],
   }, crypto);
   const recipient = await hpke().kem.generateKeyPair();

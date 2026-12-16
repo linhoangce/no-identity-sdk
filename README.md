@@ -35,8 +35,8 @@ sequenceDiagram
 | Area | State |
 | --- | --- |
 | Agent and provider flow: signed offers, booking intents, request proofs, replay protection, idempotent completion | Tested with synthetic data, in process and over real HTTP. |
-| ISO 18013-7 Annex C requests and responses (`org-iso-mdoc`) | Tested against a synthetic wallet only. Not verified with Apple Wallet or Safari. |
-| Signed OpenID4VP requests and responses (`openid4vp-v1-signed`) | Tested against a synthetic wallet only. Not verified with Google Wallet, in its sandbox or in production. |
+| ISO 18013-7 Annex C requests and responses (`org-iso-mdoc`) | Tested against a synthetic wallet, and against the wallet code of the Multipaz library without a browser or device. Not verified with Apple Wallet or Safari. |
+| Signed OpenID4VP requests and responses (`openid4vp-v1-signed`) | Tested against a synthetic wallet, and against the wallet code of the Multipaz library without a browser or device. Not verified with Google Wallet, in its sandbox or in production. |
 | Share page in a browser with a real wallet | Not verified. |
 | Storage | In memory, single process. No durable store yet. |
 | Issuer revocation checking | Not implemented. |

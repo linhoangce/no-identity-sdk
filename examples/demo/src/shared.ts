@@ -27,6 +27,32 @@ export const WALLET_VALUES: Record<string, string> = {
   document_number: "SYN123456",
 };
 
+/**
+ * The issuer certificate (IACA) that signs the Multipaz Test App's test documents. A public test
+ * certificate from the Apache-2.0 Multipaz repository, entry "OWF Multipaz TestApp Issuer".
+ */
+export const MULTIPAZ_TESTAPP_IACA = {
+  file: "multipaz-testapp-iaca.pem",
+  source: "https://github.com/openwallet-foundation/multipaz/blob/main/multipaz-tools/server/src/main/resources/default_trusted_issuers.json",
+  /** SHA-256 of the DER certificate. */
+  sha256: "3a7c05a9a461057c6d9227b507d3edf4048561650d96b1063d33b09aced2d83d",
+  pem: `-----BEGIN CERTIFICATE-----
+MIICpjCCAi2gAwIBAgIQHyvMrE3RZ4oX+HFDYeHDtzAKBggqhkjOPQQDAzAuMR8wHQYDVQQDDBZP
+V0YgTXVsdGlwYXogVEVTVCBJQUNBMQswCQYDVQQGEwJVUzAeFw0yNDEyMDEwMDAwMDBaFw0zNDEy
+MDEwMDAwMDBaMC4xHzAdBgNVBAMMFk9XRiBNdWx0aXBheiBURVNUIElBQ0ExCzAJBgNVBAYTAlVT
+MHYwEAYHKoZIzj0CAQYFK4EEACIDYgAE+QDye70m2O0llPXMjVjxVZz3m5k6agT+wih+L79b7jyq
+Ul99sbeUnpxaLD+cmB3HK3twkA7fmVJSobBc+9CDhkh3mx6n+YoH5RulaSWThWBfMyRjsfVODkos
+HLCDnbPVo4IBDjCCAQowDgYDVR0PAQH/BAQDAgEGMBIGA1UdEwEB/wQIMAYBAf8CAQAwTAYDVR0S
+BEUwQ4ZBaHR0cHM6Ly9naXRodWIuY29tL29wZW53YWxsZXQtZm91bmRhdGlvbi1sYWJzL2lkZW50
+aXR5LWNyZWRlbnRpYWwwVgYDVR0fBE8wTTBLoEmgR4ZFaHR0cHM6Ly9naXRodWIuY29tL29wZW53
+YWxsZXQtZm91bmRhdGlvbi1sYWJzL2lkZW50aXR5LWNyZWRlbnRpYWwvY3JsMB0GA1UdDgQWBBSr
+ZRvgVsKQU/Hdf2zkh75o3mDJ9TAfBgNVHSMEGDAWgBSrZRvgVsKQU/Hdf2zkh75o3mDJ9TAKBggq
+hkjOPQQDAwNnADBkAjAciPNHDDsB4qeUja6RPzgFdOS3zbWTBXyPbjfRJDo3nrnXxirEEYh1YSID
+bs0/1scCMG/nV5cMCZbC3QASVS1H6170NR2KYQ/1C8uvuS/c1b0YyilAY9XXvQhISdWcKFRM/Q==
+-----END CERTIFICATE-----
+`,
+};
+
 export function fail(message: string): never {
   console.error(message);
   process.exit(1);

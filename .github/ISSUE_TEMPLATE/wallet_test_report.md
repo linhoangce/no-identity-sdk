@@ -28,6 +28,8 @@ Use test identities only. Do not paste real identity values, wallet responses, s
 
 ## Provider log lines
 
+Include every `request_rejected` line with the reason in brackets, for example `request_rejected invalid_response (verifier:untrusted_issuer)`.
+
 ```text
 
 ```

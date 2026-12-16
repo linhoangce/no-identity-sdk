@@ -18,6 +18,7 @@ pnpm demo:web       # local web demo; run pnpm demo:init once first
 pnpm demo:record    # after changing what the web demo shows; commit examples/demo/web/recording.json
 pnpm docs:build     # the documentation site; after changing anything in docs/
 pnpm schemas        # after changing a zod schema; commit the regenerated files
+pnpm demo:multipaz:e2e  # optional: both wallet profiles against the Multipaz library; needs a JDK 21 or later and downloads Gradle and Multipaz
 ```
 
 A change is verified when all of build, typecheck, test, example, `test:packages` and `demo:e2e` pass.
@@ -30,4 +31,5 @@ A change is verified when all of build, typecheck, test, example, `test:packages
 - Files in `docs/schemas` that are generated from zod schemas must not be edited by hand. Neither must `examples/demo/web/recording.json` or the generated `docs/public/demo/`.
 - The documentation site is its own workspace package (`docs/package.json`) so that VitePress and its Vite version stay out of the SDK's test setup.
 - Packages import each other through their package names, never through another package's `src/`.
+- `interop/multipaz` is a Gradle project outside the pnpm workspace: a headless wallet on the Multipaz library, used only by `pnpm demo:multipaz` and `pnpm demo:multipaz:e2e`. Its dependencies are pinned and follow the seven-day rule too. CI does not run it.
 - The five packages publish to npm in lockstep: pushing a `v*` tag runs the `release` workflow, which requires the tag to match every package version.

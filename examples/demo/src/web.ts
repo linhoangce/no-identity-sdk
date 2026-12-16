@@ -43,7 +43,7 @@ const reservations: { offer_id: string; fields: { id: string; length: number; va
 const provider = await createDemoProvider(values, {
   log: line => console.log(line),
   onEvent: event => trace.record({
-    from: "provider", to: "provider", carries: "public", label: [event.event, event.code].filter(Boolean).join(" · "),
+    from: "provider", to: "provider", carries: "public", label: [event.event, event.code, event.reason].filter(Boolean).join(" · "),
     detail: { body: event.event === "identity_accepted" ? `The provider verified the wallet response and holds the required fields for transaction ${event.txn_id}.` : JSON.stringify(event, null, 2) },
   }),
   onReservation: entry => {

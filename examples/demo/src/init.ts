@@ -1,9 +1,10 @@
 // Writes the synthetic keys and certificates the demo commands share.
 
+import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { exportPrivateJwk, generateSigningKey } from "@no-identity/protocol";
-import { SERVICE_NAME, pem, stateDir, statePath, writeState } from "./shared.ts";
+import { MULTIPAZ_TESTAPP_IACA, SERVICE_NAME, derBlocks, fail, pem, stateDir, statePath, writeState } from "./shared.ts";
 import { crypto, readerCertificate, saveCa, testCa } from "./synthetic-wallet.ts";
 
 const { values } = parseArgs({ options: { force: { type: "boolean", default: false }, help: { type: "boolean", default: false } } });
@@ -16,10 +17,15 @@ Writes synthetic test material to ${stateDir}:
   reader-key.pem, reader-chain.pem              synthetic reader certificate that signs wallet requests
   reader-ca.pem, reader-ca-key.pem              synthetic authority that issued the reader certificate
   issuer-ca.pem, issuer-ca-key.pem              synthetic credential issuer the provider trusts
+  ${MULTIPAZ_TESTAPP_IACA.file}                     public test issuer certificate of the Multipaz Test App,
+                                                written on every run
 
 --force replaces existing material. Set NO_IDENTITY_DEMO_DIR to use another directory.`);
   process.exit(0);
 }
+if (createHash("sha256").update(derBlocks(Buffer.from(MULTIPAZ_TESTAPP_IACA.pem), "CERTIFICATE")[0]!).digest("hex") !== MULTIPAZ_TESTAPP_IACA.sha256) fail(`The embedded Multipaz certificate does not match its fingerprint. Restore it from ${MULTIPAZ_TESTAPP_IACA.source}`);
+writeState(MULTIPAZ_TESTAPP_IACA.file, MULTIPAZ_TESTAPP_IACA.pem);
+console.log(`Multipaz Test App issuer certificate written to ${statePath(MULTIPAZ_TESTAPP_IACA.file)} (SHA-256 ${MULTIPAZ_TESTAPP_IACA.sha256}).`);
 if (existsSync(statePath("provider-key.json")) && !values.force) {
   console.log(`Demo material already exists in ${stateDir}. Use --force to replace it.`);
   process.exit(0);

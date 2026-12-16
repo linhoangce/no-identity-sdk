@@ -9,6 +9,7 @@
 - The demo offer is a domestic flight that asks for given name, family name and date of birth.
 - `@no-identity/booking-provider`: the `log` event for a rejected wallet response carries a `reason`, such as `origin_mismatch`, `verifier:untrusted_issuer` or `value_format:person.given_name`. It holds fixed words, verifier error codes and registry field ids only, never an identity value or an error message. The HTTP response is unchanged: `{ "error": "invalid_response" }`. The demo provider prints the reason and the web demo shows it in the routing view.
 - `pnpm demo:init` writes `.demo/multipaz-testapp-iaca.pem`, the public test issuer certificate of the Multipaz Test App, also when the other demo material already exists. `docs/wallet-testing.md` has the setup for running the demo provider against that app on an Android phone and a table of the rejection reasons. No run against it is recorded yet.
+- `pnpm demo:multipaz` and `pnpm demo:multipaz:e2e` run the demo provider against a headless wallet in `interop/multipaz`, built on the Multipaz library 0.102.0. Both profiles book with a Multipaz driving licence; no browser, phone or wallet app is involved. `docs/wallet-testing.md` has the results, including an open question on the photo ID's element names. Needs a JDK, version 21 or later.
 
 ## 0.2.0-preview.0
 

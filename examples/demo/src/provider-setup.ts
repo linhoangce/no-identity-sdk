@@ -50,7 +50,7 @@ export const PROVIDER_HELP = `  --origin <url>        Public origin of this prov
 export type ProviderValues = ReturnType<typeof parseArgs<{ options: typeof providerOptions }>>["values"];
 export interface ProviderHooks {
   log(line: string): void;
-  onEvent?(event: { event: string; txn_id?: string; code?: string }): void;
+  onEvent?(event: { event: string; txn_id?: string; code?: string; reason?: string }): void;
   onReservation?(entry: { offer_id: string; fields: { id: string; length: number; value?: string }[] }): void;
 }
 
@@ -127,7 +127,7 @@ export async function createDemoProvider(values: ProviderValues, hooks: Provider
       async lookup(key) { return reservations.has(key); },
     },
     log: event => {
-      hooks.log(`[provider] ${[event.event, event.txn_id, event.code].filter(Boolean).join(" ")}`);
+      hooks.log(`[provider] ${[event.event, event.txn_id, event.code, event.reason && `(${event.reason})`].filter(Boolean).join(" ")}`);
       hooks.onEvent?.(event);
     },
   });

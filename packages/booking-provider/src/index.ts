@@ -4,6 +4,7 @@ import { bodyLimit } from "hono/body-limit";
 import type { JWK } from "jose";
 import { canonicalJson, FieldRegistry, requestedElements, verifyBookingIntent, AGENT_PROOF_TTL_SECONDS, randomToken, sha256b64url, thumbprint, verifyAgentProof, type PublishedOffer, type RegistryDocument, type Clock } from "@no-identity/protocol";
 import type { ReaderAuthSigner } from "@no-identity/mdoc-request";
+import { MdocVerificationError } from "@no-identity/mdoc-verifier";
 import { createAnnexCAdapter } from "./adapters/annex-c.ts";
 import type { PresentationAdapter } from "./adapters/types.ts";
 import type { BookingSink, TransactionRow, TransactionStore, TransactionTables } from "./store.ts";
@@ -32,22 +33,28 @@ export interface BookingServiceConfig {
   clock: Clock;
   shareTtlSeconds: number;
   continuationTtlSeconds: number;
-  log?(event: { event: string; txn_id?: string; code?: string }): void;
+  log?(event: { event: string; txn_id?: string; code?: string; reason?: string }): void;
 }
 type ErrorCode = "agent_not_linked" | "offer_unknown" | "offer_changed" | "offer_expired" | "lifetime_too_long" | "replayed" | "intent_invalid" | "not_found" | "conflict" | "invalid_request" | "invalid_response" | "rate_limited";
 class Rejected extends Error {
-  constructor(readonly code: ErrorCode, readonly status: 400 | 401 | 403 | 404 | 409 = 400) { super(code); }
+  constructor(readonly code: ErrorCode, readonly status: 400 | 401 | 403 | 404 | 409 = 400, readonly reason?: string) { super(code); }
 }
-const reject = (code: ErrorCode, status: Rejected["status"] = 400): never => { throw new Rejected(code, status); };
+const reject = (code: ErrorCode, status: Rejected["status"] = 400, reason?: string): never => { throw new Rejected(code, status, reason); };
+const refuse = (reason: string): never => reject("invalid_response", 400, reason);
+function adapterReason(error: unknown): string {
+  const causes: unknown[] = error instanceof Error ? [error.cause].flat() : [];
+  const codes = [error, ...causes].filter(e => e instanceof MdocVerificationError).map(e => e.code);
+  return codes.length ? `verifier:${codes.join("+")}` : "adapter_error";
+}
 const equalHash = (a: string | undefined, b: string) => a !== undefined && a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
 const exactObject = (value: unknown, keys: string[]): value is Record<string, unknown> => !!value && typeof value === "object" && !Array.isArray(value) && Object.keys(value).length === keys.length && keys.every(key => Object.hasOwn(value, key));
 function parseBody(raw: string): unknown { try { return JSON.parse(raw); } catch { return reject("invalid_request"); } }
-function textValue(value: unknown): string {
+function textValue(value: unknown, field: string): string {
   if (typeof value === "string") return value;
   if (value instanceof Date && Number.isFinite(value.getTime())) return value.toISOString().slice(0, 10);
   if (typeof value === "boolean" || (typeof value === "number" && Number.isFinite(value))) return String(value);
-  if (value && typeof value === "object" && "tag" in value && "value" in value && (value.tag === 1004 || value.tag === 0)) return textValue(value.value);
-  return reject("invalid_response");
+  if (value && typeof value === "object" && "tag" in value && "value" in value && (value.tag === 1004 || value.tag === 0)) return textValue(value.value, field);
+  return refuse(`value_type:${field}`);
 }
 const html = (s: string) => s.replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]!);
 const scriptJson = (value: unknown) => JSON.stringify(value).replace(/</g, "\\u003c").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
@@ -73,7 +80,7 @@ export function createBookingService(config: BookingServiceConfig): Hono {
     return key;
   });
   const token = (row: TransactionRow, purpose: "share" | "continuation") => createHmac("sha256", secret).update(`${purpose}:${row.txn_id}:${row.agentKid}`).digest("base64url");
-  const log = (event: string, txn_id?: string, code?: string) => { try { c.log?.({ event, ...(txn_id ? { txn_id } : {}), ...(code ? { code } : {}) }); } catch { /* Logging cannot affect a transaction. */ } };
+  const log = (event: string, txn_id?: string, code?: string, reason?: string) => { try { c.log?.({ event, ...(txn_id ? { txn_id } : {}), ...(code ? { code } : {}), ...(reason ? { reason } : {}) }); } catch { /* Logging cannot affect a transaction. */ } };
   function recordReplay(t: TransactionTables, key: string, expires: number, status: 401 | 409) {
     const cutoff = c.clock.nowSeconds() - 5;
     for (const [record, expiry] of t.replays) if (expiry < cutoff) t.replays.delete(record);
@@ -122,14 +129,14 @@ export function createBookingService(config: BookingServiceConfig): Hono {
     } catch (e) { if (e instanceof Rejected) throw e; return reject("intent_invalid", 401); }
   }
   function shareReady(row: TransactionRow | undefined): TransactionRow {
-    if (!row || row.state !== "awaiting_approval" || !row.shareHash || c.clock.nowSeconds() > row.shareExpires || authorizationFailure(row)) return reject("invalid_response");
+    if (!row || row.state !== "awaiting_approval" || !row.shareHash || c.clock.nowSeconds() > row.shareExpires || authorizationFailure(row)) return refuse("share_unavailable");
     return row;
   }
   const app = new Hono();
   app.onError((error, ctx) => {
     const ingress = ctx.req.path.endsWith("/response") && ctx.req.path.startsWith("/no-identity/v1/share/");
     const code = ingress ? "invalid_response" : error instanceof Rejected ? error.code : "invalid_request";
-    log("request_rejected", undefined, code);
+    log("request_rejected", undefined, code, error instanceof Rejected ? error.reason : ingress ? adapterReason(error) : undefined);
     return ctx.json({ error: code }, ingress ? 400 : error instanceof Rejected ? error.status : 400);
   });
   app.notFound(ctx => ctx.json({ error: "not_found" }, 404));
@@ -218,28 +225,29 @@ document.getElementById('continue').addEventListener('click', async () => {
 });</script></body></html>`);
   });
   app.post("/no-identity/v1/share/:token/response", async ctx => {
-    if (ctx.req.header("Origin") !== c.origin) return reject("invalid_response");
+    if (ctx.req.header("Origin") !== c.origin) return refuse("origin_mismatch");
     const row = shareReady(byShare(ctx.req.param("token")));
     const request = row.request;
-    if (!request) return reject("invalid_response");
+    if (!request) return refuse("no_pending_request");
     let body: unknown;
-    try { body = await ctx.req.json(); } catch { return reject("invalid_response"); }
-    if (!exactObject(body, ["protocol", "data"]) || typeof body.protocol !== "string") return reject("invalid_response");
+    try { body = await ctx.req.json(); } catch { return refuse("malformed_body"); }
+    if (!exactObject(body, ["protocol", "data"]) || typeof body.protocol !== "string") return refuse("malformed_body");
     const offered = request.offered.find(a => a.protocol === body.protocol);
     const adapter = presentation.find(a => a.protocol === body.protocol);
-    if (!offered || !adapter) return reject("invalid_response");
+    if (!offered || !adapter) return refuse("protocol_not_offered");
     const verified = await adapter.verify(body.data, offered.state, { offer: row.offer, trustAnchors: c.trustAnchors, now: c.clock.now() });
     const values: Record<string, string> = Object.create(null);
     for (const { field, namespace, element } of requestedElements(row.offer, c.registry, verified.docType)) {
       const elements = verified.namespaces[namespace];
-      if (!elements || !Object.hasOwn(elements, element)) return reject("invalid_response");
-      const value = textValue(elements[element]);
-      if (!c.registry.valueMatches(field, value) || (Object.hasOwn(values, field) && values[field] !== value)) return reject("invalid_response");
+      if (!elements || !Object.hasOwn(elements, element)) return refuse(`missing_element:${field}`);
+      const value = textValue(elements[element], field);
+      if (!c.registry.valueMatches(field, value)) return refuse(`value_format:${field}`);
+      if (Object.hasOwn(values, field) && values[field] !== value) return refuse(`value_conflict:${field}`);
       values[field] = value;
     }
     c.store.transaction(t => {
       const latest = shareReady(t.transactions.get(row.txn_id));
-      if (latest.request?.generation !== request.generation || latest.shareHash !== row.shareHash) return reject("invalid_response");
+      if (latest.request?.generation !== request.generation || latest.shareHash !== row.shareHash) return refuse("superseded");
       t.identities.set(row.txn_id, values);
       latest.continuationHash = sha256b64url(token(latest, "continuation"));
       latest.continuationExpires = c.clock.nowSeconds() + c.continuationTtlSeconds;
