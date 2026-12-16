@@ -173,6 +173,40 @@ describe("protected offline service flow", () => {
     expect((await h.complete(created.txn_id, accepted.continuation)).data.identity_check.fields).toContain("visitor.member_code");
     expect([...h.sink.bookings.values()][0].passenger["visitor.member_code"]).toBe(CANARIES[3]);
   });
+  // The photo ID entries list alternative names and date shapes; the first readable, well-formed one supplies the field.
+  const birth = () => new Tag(CANARIES[2], 1004), nestedBirth = () => new Map([["birth_date", birth()]]);
+  it.each([
+    ["Apple's documentation", { given_name_unicode: CANARIES[0], family_name_unicode: CANARIES[1], birth_date: nestedBirth() }],
+    ["Google's photo ID pass", { given_name: CANARIES[0], family_name: CANARIES[1], birth_date: birth() }],
+    ["Multipaz", { given_name: CANARIES[0], family_name: CANARIES[1], birth_date: nestedBirth() }],
+  ])("books a photo ID shaped as in %s", async (_, values) => {
+    const h = await setup({ docTypes: [PHOTO_ID] });
+    const { created, accepted } = await h.accept({ docType: PHOTO_ID, values });
+    expect((await h.complete(created.txn_id, accepted.continuation)).data.state).toBe("completed");
+    expect([...h.sink.bookings.values()][0].passenger).toEqual({ "person.given_name": CANARIES[0], "person.family_name": CANARIES[1], "person.birth_date": CANARIES[2] });
+  });
+  it.each([
+    ["the preferred element when both are well formed", { given_name_unicode: CANARIES[0], given_name: CANARIES[3] }],
+    ["the alternative when the preferred one does not match the format", { given_name_unicode: CANARIES[5] + "!", given_name: CANARIES[0] }],
+    ["the alternative when the preferred one cannot be read as text", { given_name_unicode: [CANARIES[3]], given_name: CANARIES[0] }],
+  ])("stores %s", async (_, names) => {
+    const h = await setup({ docTypes: [PHOTO_ID] });
+    const { created } = await h.accept({ docType: PHOTO_ID, values: { ...names, family_name: CANARIES[1], birth_date: birth() } });
+    expect(h.store.transaction(t => t.identities.get(created.txn_id))).toEqual({ "person.given_name": CANARIES[0], "person.family_name": CANARIES[1], "person.birth_date": CANARIES[2] });
+  });
+  it.each([
+    ["missing_element:person.given_name", {}],
+    ["value_type:person.given_name", { given_name_unicode: [CANARIES[0]] }],
+    ["value_format:person.given_name", { given_name_unicode: CANARIES[5] + "!", given_name: CANARIES[5] + "?" }],
+    ["value_format:person.given_name", { given_name_unicode: CANARIES[5] + "!", given_name: [CANARIES[0]] }],
+  ])("rejects a photo ID with %s", async (reason, names) => {
+    const h = await setup({ docTypes: [PHOTO_ID] });
+    const created = (await h.create()).data, view = await h.page(created.share);
+    const body = await h.wallet(view.digital, ORIGIN, { values: { ...names, family_name: CANARIES[1], birth_date: birth() }, docType: PHOTO_ID });
+    expect((await h.submit(created.share, body)).data).toEqual({ error: "invalid_response" });
+    expect(h.logs.at(-1)).toEqual({ event: "request_rejected", code: "invalid_response", reason });
+    expect(h.sink.calls).toBe(0);
+  });
   it("tries the next accepted docType on doctype_mismatch", async () => {
     const h = await setup({ docTypes: [PHOTO_ID, MDL] });
     const { created, accepted } = await h.accept({ docType: MDL });

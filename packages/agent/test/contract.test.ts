@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_FIELD_REGISTRY, FieldRegistry, GOOGLE_ID_PASS, MAX_INTENT_LIFETIME_SECONDS, OfferRejected, PHOTO_ID, MDL, generateSigningKey, offerHash as offerHashOf, publishOffer, requestedElements, signJws, verifyBookingIntent, type PublishedOffer } from "@no-identity/protocol";
+import { DEFAULT_FIELD_REGISTRY, FieldRegistry, GOOGLE_ID_PASS, MAX_INTENT_LIFETIME_SECONDS, OfferDocument, OfferRejected, PHOTO_ID, MDL, generateSigningKey, offerHash as offerHashOf, publishOffer, requestedFields, signJws, verifyBookingIntent, type PublishedOffer } from "@no-identity/protocol";
 import { authorizeBooking, readOffer } from "../src/agent.ts";
 import { ext202Offer } from "./fixtures/ext202.ts";
 import { MemoryJtis, clock as newClock } from "./helpers.ts";
@@ -101,14 +101,53 @@ describe("no-identity/0.2 booking authorization (EXT202 regression fixture)", ()
     await expect(pub({ ...base, surprise: true })).rejects.toThrow(/invalid offer document/);
   });
 
-  it("maps required fields to the mdoc elements of the presented document type", async () => {
+  it("maps required fields to the alternative mdoc elements of the presented document type", async () => {
     const s = await setup();
-    expect(requestedElements(s.pub.offer, registry, PHOTO_ID)).toEqual([
-      { field: "person.given_name", namespace: "org.iso.23220.1", element: "given_name_unicode" },
-      { field: "person.family_name", namespace: "org.iso.23220.1", element: "family_name_unicode" },
-      { field: "person.birth_date", namespace: "org.iso.23220.1", element: "birth_date" },
+    const element = (name: string) => ({ namespace: "org.iso.23220.1", element: name });
+    const annexC = (name: string) => ({ ...element(name), protocols: ["org-iso-mdoc"] });
+    const birth = { field: "person.birth_date", sources: [element("birth_date"), { ...element("birth_date"), path: ["birth_date"] }], elements: [element("birth_date")] };
+    expect(requestedFields(s.pub.offer, registry, PHOTO_ID, "org-iso-mdoc")).toEqual([
+      { field: "person.given_name", sources: [annexC("given_name_unicode"), element("given_name")], elements: [element("given_name_unicode"), element("given_name")] },
+      { field: "person.family_name", sources: [annexC("family_name_unicode"), element("family_name")], elements: [element("family_name_unicode"), element("family_name")] },
+      birth,
     ]);
-    expect(() => requestedElements(s.pub.offer, registry, "org.example.other")).toThrow(OfferRejected);
+    expect(requestedFields(s.pub.offer, registry, PHOTO_ID, "openid4vp-v1-signed")).toEqual([
+      { field: "person.given_name", sources: [element("given_name")], elements: [element("given_name")] },
+      { field: "person.family_name", sources: [element("family_name")], elements: [element("family_name")] },
+      birth,
+    ]);
+    expect(requestedFields(s.pub.offer, registry, PHOTO_ID).map(f => f.elements.length)).toEqual([2, 2, 1]);
+    expect(() => requestedFields(s.pub.offer, registry, "org.example.other")).toThrow(OfferRejected);
+  });
+
+  it("loads paths into element values and refuses malformed alternatives", () => {
+    const field = (sources: unknown[]) => ({ ...DEFAULT_FIELD_REGISTRY, fields: [{ id: "person.alias", label: "alias", format: ".+", elements: { [MDL]: sources } }] });
+    const ns = "org.iso.18013.5.1";
+    expect(FieldRegistry.load(field([{ namespace: ns, element: "alias" }, { namespace: ns, element: "alias", path: ["a", "b"] }])).elementsFor("person.alias", MDL)).toHaveLength(2);
+    expect(() => FieldRegistry.load(field([{ namespace: ns, element: "alias" }, { namespace: ns, element: "alias" }]))).toThrow(/duplicate element source/);
+    expect(() => FieldRegistry.load(field([{ namespace: ns, element: "alias", path: [] }]))).toThrow();
+    expect(() => FieldRegistry.load(field([{ namespace: ns, element: "alias", path: ["a", "b", "c", "d", "e"] }]))).toThrow();
+    expect(() => FieldRegistry.load(field(Array.from({ length: 9 }, (_, i) => ({ namespace: ns, element: `alias_${i}` }))))).toThrow();
+    expect(() => FieldRegistry.load(field([{ namespace: ns, element: "alias", protocols: [] }]))).toThrow();
+    expect(() => FieldRegistry.load(field([{ namespace: ns, element: "alias", protocols: ["org-iso-mdoc", "org-iso-mdoc"] }]))).toThrow();
+  });
+
+  it("treats a field whose sources all belong to another protocol as unmapped for that protocol", () => {
+    const ns = "org.iso.18013.5.1";
+    const limited = FieldRegistry.load({ ...DEFAULT_FIELD_REGISTRY, fields: [{ id: "person.alias", label: "alias", format: ".+", elements: { [MDL]: [{ namespace: ns, element: "alias", protocols: ["org-iso-mdoc"] }] } }] });
+    const offer = OfferDocument.parse({ ...ext202Offer(1), required_fields: ["person.alias"], accepted_doc_types: [MDL] });
+    expect(requestedFields(offer, limited, MDL, "org-iso-mdoc")).toHaveLength(1);
+    expect(() => requestedFields(offer, limited, MDL, "openid4vp-v1-signed")).toThrow(/unmapped_field:person.alias/);
+  });
+
+  it("refuses an offer whose alternatives multiply beyond the limit", async () => {
+    const s = await setup();
+    const ns = "org.iso.18013.5.1";
+    const fields = ["a", "b", "c"].map(id => ({ id: `club.${id}`, label: id, format: ".+", elements: { [MDL]: Array.from({ length: 5 }, (_, i) => ({ namespace: ns, element: `${id}_${i}` })) } }));
+    const wide = FieldRegistry.load({ ...DEFAULT_FIELD_REGISTRY, fields });
+    const offer = { ...ext202Offer(s.clock.nowSeconds()), required_fields: fields.map(f => f.id), accepted_doc_types: [MDL] };
+    await expect(publishOffer(offer, { key: s.serviceKey, registry: wide, clock: s.clock })).rejects.toThrow(/too_many_alternatives:club.c/);
+    await expect(publishOffer({ ...offer, required_fields: ["club.a", "club.b"] }, { key: s.serviceKey, registry: wide, clock: s.clock })).resolves.toBeDefined();
   });
 
   it("rejects duplicate accepted document types before a provider signs or an agent presents the offer", async () => {
@@ -124,8 +163,8 @@ describe("no-identity/0.2 booking authorization (EXT202 regression fixture)", ()
   it("maps Google ID pass names, birth date and nationality, but never a document number", async () => {
     const s = await setup();
     const offer = { ...s.pub.offer, required_fields: ["person.given_name", "person.family_name", "person.birth_date", "person.nationality"], accepted_doc_types: [GOOGLE_ID_PASS, PHOTO_ID] };
-    expect(requestedElements(offer, registry, GOOGLE_ID_PASS)).toEqual(
-      ["given_name", "family_name", "birth_date", "nationality"].map((element, i) => ({ field: offer.required_fields[i], namespace: "org.iso.18013.5.1", element })),
+    expect(requestedFields(offer, registry, GOOGLE_ID_PASS)).toEqual(
+      ["given_name", "family_name", "birth_date", "nationality"].map((element, i) => ({ field: offer.required_fields[i], sources: [{ namespace: "org.iso.18013.5.1", element }], elements: [{ namespace: "org.iso.18013.5.1", element }] })),
     );
     const base = ext202Offer(s.clock.nowSeconds());
     const pub = (o: unknown) => publishOffer(o, { key: s.serviceKey, registry, clock: s.clock });

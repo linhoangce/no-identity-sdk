@@ -6,7 +6,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { requestedElements, verifyBookingIntent } from "@no-identity/protocol";
+import { requestedFields, verifyBookingIntent } from "@no-identity/protocol";
 import { MemoryJtis, clock as newClock } from "./helpers.ts";
 import { startForeignAgent } from "./foreign-service/agent.ts";
 import { startForeignService } from "./foreign-service/catalog.ts";
@@ -32,7 +32,7 @@ describe("foreign offer (service-defined catalog, unchanged SDKs)", () => {
       expect(shown.fields).toEqual(entry.required_fields.map((f) => svc.registry.label(f)));
       const accepted = await verifyBookingIntent(res.intent, { serviceId: svc.id, linkedAgentKeys: [agent.key.publicJwk], currentOffer: (id) => svc.published.get(id), jtis, clock });
       expect(accepted).toMatchObject({ ok: true, intent: { offer_id: entry.offer_id, offer_version: entry.version, agent_kid: agent.key.kid } });
-      for (const docType of entry.accepted_doc_types) expect(requestedElements(published.offer, svc.registry, docType)).toHaveLength(entry.required_fields.length);
+      for (const docType of entry.accepted_doc_types) expect(requestedFields(published.offer, svc.registry, docType)).toHaveLength(entry.required_fields.length);
     }
     expect(sdkSource).not.toContain(svc.docTypes.MEMBERSHIP_DOC);
   });

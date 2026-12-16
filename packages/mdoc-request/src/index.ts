@@ -1,11 +1,11 @@
 import { webcrypto } from "node:crypto";
 import { Encoder, Decoder, Tag } from "cbor-x";
-import { OfferDocument, OfferRejected, requestedElements, type FieldRegistry } from "@no-identity/protocol";
+import { MAX_ELEMENT_COMBINATIONS, OfferDocument, OfferRejected, requestedFields, type FieldRegistry } from "@no-identity/protocol";
 import { buildDcApiEncryptionInfo, dcApiSessionTranscript } from "@no-identity/mdoc-verifier";
 import { calculateJwkThumbprint } from "jose";
 import type { OpenId4VpState } from "@no-identity/mdoc-verifier";
 
-export type MdocRequestErrorCode = "offer_invalid" | "offer_expired" | "doc_type_not_accepted" | "unmapped_field" | "invalid_origin" | "invalid_key" | "invalid_nonce" | "signer_invalid";
+export type MdocRequestErrorCode = "offer_invalid" | "offer_expired" | "doc_type_not_accepted" | "unmapped_field" | "invalid_origin" | "invalid_key" | "invalid_nonce" | "signer_invalid" | "too_many_alternatives";
 export class MdocRequestError extends Error {
   constructor(public readonly code: MdocRequestErrorCode) { super(code); this.name = "MdocRequestError"; }
 }
@@ -91,15 +91,16 @@ export async function buildAppleWalletRequest(options: AppleWalletRequestOptions
   const requests = [];
   const protectedBytes = encode(new Map([[1, -7]]));
   for (const docType of docTypes) {
-    let elements: ReturnType<typeof requestedElements>;
-    try { elements = requestedElements(offer, options.registry, docType); }
+    let fields: ReturnType<typeof requestedFields>;
+    try { fields = requestedFields(offer, options.registry, docType, "org-iso-mdoc"); }
     catch (error) {
       if (error instanceof OfferRejected) return fail("unmapped_field");
       throw error;
     }
     const namespaces = new Map<string, Map<string, boolean>>();
     requested[docType] = Object.create(null);
-    for (const { namespace, element } of elements) {
+    // A version 1.0 ItemsRequest has no "or", so every alternative element is requested.
+    for (const { namespace, element } of fields.flatMap(f => f.elements)) {
       if (!namespaces.has(namespace)) namespaces.set(namespace, new Map());
       namespaces.get(namespace)!.set(element, offer.retention_days > 0);
       requested[docType][namespace] ??= [];
@@ -141,28 +142,37 @@ export async function buildOpenId4VpRequest(options: OpenId4VpRequestOptions): P
   const nonce = options.nonce ?? Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString("base64url");
   if (typeof nonce !== "string" || !/^[A-Za-z0-9_-]+$/.test(nonce) || Buffer.from(nonce, "base64url").length < 16 || Buffer.from(nonce, "base64url").toString("base64url") !== nonce) fail("invalid_nonce");
   const docTypes = options.docTypes ?? offer.accepted_doc_types.filter(docType => {
-    try { requestedElements(offer, options.registry, docType); return true; }
+    try { requestedFields(offer, options.registry, docType, "openid4vp-v1-signed"); return true; }
     catch (e) { if (e instanceof OfferRejected) return false; throw e; }
   });
   if (!Array.isArray(docTypes) || new Set(docTypes).size !== docTypes.length || docTypes.some(docType => !offer.accepted_doc_types.includes(docType))) fail("doc_type_not_accepted");
   if (!docTypes.length) fail(options.docTypes === undefined ? "unmapped_field" : "doc_type_not_accepted");
   const requested: OpenId4VpState["requestedElements"] = Object.create(null);
+  const required: OpenId4VpState["requiredElements"] = Object.create(null);
   const credentialIds: Record<string, string> = Object.create(null);
   const credentials = docTypes.map((docType, index) => {
-    let elements: ReturnType<typeof requestedElements>;
-    try { elements = requestedElements(offer, options.registry, docType); }
+    let fields: ReturnType<typeof requestedFields>;
+    try { fields = requestedFields(offer, options.registry, docType, "openid4vp-v1-signed"); }
     catch (e) { if (e instanceof OfferRejected) return fail("unmapped_field"); throw e; }
     const id = `credential_${index}`;
     credentialIds[id] = docType;
     requested[docType] = Object.create(null);
-    const claims: { path: string[]; intent_to_retain: boolean }[] = [];
-    for (const { namespace, element } of elements) {
+    required[docType] = fields.map(f => f.elements.map(e => ({ ...e })));
+    const claims: { id?: string; path: string[]; intent_to_retain: boolean }[] = [];
+    const claimId = ({ namespace, element }: { namespace: string; element: string }) => `claim_${claims.findIndex(c => c.path[0] === namespace && c.path[1] === element)}`;
+    for (const { namespace, element } of fields.flatMap(f => f.elements)) {
       requested[docType][namespace] ??= [];
       if (requested[docType][namespace].includes(element)) continue;
       requested[docType][namespace].push(element);
       claims.push({ path: [namespace, element], intent_to_retain: offer.retention_days > 0 });
     }
-    return { id, format: "mso_mdoc", meta: { doctype_value: docType }, claims };
+    if (fields.every(f => f.elements.length === 1)) return { id, format: "mso_mdoc", meta: { doctype_value: docType }, claims };
+    // OpenID4VP 1.0 §6.4.1: claim_sets lists sufficient combinations, most preferred first.
+    if (fields.reduce((n, f) => n * f.elements.length, 1) > MAX_ELEMENT_COMBINATIONS) return fail("too_many_alternatives");
+    let sets: string[][] = [[]];
+    for (const { elements } of fields) sets = sets.flatMap(set => elements.map(e => [...new Set([...set, claimId(e)])]));
+    const claim_sets = [...new Map(sets.map(set => [JSON.stringify(set), set])).values()];
+    return { id, format: "mso_mdoc", meta: { doctype_value: docType }, claims: claims.map((c, i) => ({ id: `claim_${i}`, ...c })), claim_sets };
   });
   let encryptionKeyPair: CryptoKeyPair, publicJwk: JsonWebKey, kid: string;
   try {
@@ -197,5 +207,5 @@ export async function buildOpenId4VpRequest(options: OpenId4VpRequestOptions): P
   try { signature = signatureBytes(await options.signer.sign(new TextEncoder().encode(signingInput))); }
   catch { return fail("signer_invalid"); }
   return { digital: { protocol: "openid4vp-v1-signed", data: { request: `${signingInput}.${Buffer.from(signature).toString("base64url")}` } }, nonce, encryptionKeyPair, kid,
-    jwkThumbprint: new Uint8Array(Buffer.from(kid, "base64url")), credentialIds, requestedElements: requested };
+    jwkThumbprint: new Uint8Array(Buffer.from(kid, "base64url")), credentialIds, requestedElements: requested, requiredElements: required };
 }

@@ -2,7 +2,7 @@ import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import type { JWK } from "jose";
-import { canonicalJson, FieldRegistry, requestedElements, verifyBookingIntent, AGENT_PROOF_TTL_SECONDS, randomToken, sha256b64url, thumbprint, verifyAgentProof, type PublishedOffer, type RegistryDocument, type Clock } from "@no-identity/protocol";
+import { canonicalJson, FieldRegistry, requestedFields, verifyBookingIntent, AGENT_PROOF_TTL_SECONDS, randomToken, sha256b64url, thumbprint, verifyAgentProof, type PublishedOffer, type RegistryDocument, type Clock } from "@no-identity/protocol";
 import type { ReaderAuthSigner } from "@no-identity/mdoc-request";
 import { MdocVerificationError } from "@no-identity/mdoc-verifier";
 import { createAnnexCAdapter } from "./adapters/annex-c.ts";
@@ -49,12 +49,20 @@ function adapterReason(error: unknown): string {
 const equalHash = (a: string | undefined, b: string) => a !== undefined && a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
 const exactObject = (value: unknown, keys: string[]): value is Record<string, unknown> => !!value && typeof value === "object" && !Array.isArray(value) && Object.keys(value).length === keys.length && keys.every(key => Object.hasOwn(value, key));
 function parseBody(raw: string): unknown { try { return JSON.parse(raw); } catch { return reject("invalid_request"); } }
-function textValue(value: unknown, field: string): string {
+function textValue(value: unknown): string | undefined {
   if (typeof value === "string") return value;
   if (value instanceof Date && Number.isFinite(value.getTime())) return value.toISOString().slice(0, 10);
   if (typeof value === "boolean" || (typeof value === "number" && Number.isFinite(value))) return String(value);
-  if (value && typeof value === "object" && "tag" in value && "value" in value && (value.tag === 1004 || value.tag === 0)) return textValue(value.value, field);
-  return refuse(`value_type:${field}`);
+  if (value && typeof value === "object" && "tag" in value && "value" in value && (value.tag === 1004 || value.tag === 0)) return textValue(value.value);
+  return undefined;
+}
+function atPath(value: unknown, path: readonly string[] = []): unknown {
+  for (const key of path) {
+    if (value instanceof Map) value = value.get(key);
+    else if (value && typeof value === "object" && !Array.isArray(value) && !(value instanceof Uint8Array) && Object.hasOwn(value, key)) value = (value as Record<string, unknown>)[key];
+    else return undefined;
+  }
+  return value;
 }
 const html = (s: string) => s.replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]!);
 const scriptJson = (value: unknown) => JSON.stringify(value).replace(/</g, "\\u003c").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
@@ -237,13 +245,19 @@ document.getElementById('continue').addEventListener('click', async () => {
     if (!offered || !adapter) return refuse("protocol_not_offered");
     const verified = await adapter.verify(body.data, offered.state, { offer: row.offer, trustAnchors: c.trustAnchors, now: c.clock.now() });
     const values: Record<string, string> = Object.create(null);
-    for (const { field, namespace, element } of requestedElements(row.offer, c.registry, verified.docType)) {
-      const elements = verified.namespaces[namespace];
-      if (!elements || !Object.hasOwn(elements, element)) return refuse(`missing_element:${field}`);
-      const value = textValue(elements[element], field);
-      if (!c.registry.valueMatches(field, value)) return refuse(`value_format:${field}`);
-      if (Object.hasOwn(values, field) && values[field] !== value) return refuse(`value_conflict:${field}`);
-      values[field] = value;
+    // The first source, in registry order, that is disclosed, readable and well formed supplies the field.
+    for (const { field, sources } of requestedFields(row.offer, c.registry, verified.docType, adapter.protocol)) {
+      let reached: "missing_element" | "value_type" | "value_format" = "missing_element";
+      for (const { namespace, element, path } of sources) {
+        const elements = verified.namespaces[namespace];
+        if (!elements || !Object.hasOwn(elements, element)) continue;
+        const value = textValue(atPath(elements[element], path));
+        if (value === undefined) { if (reached === "missing_element") reached = "value_type"; continue; }
+        if (!c.registry.valueMatches(field, value)) { reached = "value_format"; continue; }
+        values[field] = value;
+        break;
+      }
+      if (!Object.hasOwn(values, field)) return refuse(`${reached}:${field}`);
     }
     c.store.transaction(t => {
       const latest = shareReady(t.transactions.get(row.txn_id));
