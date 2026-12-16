@@ -97,6 +97,11 @@
                     "intent_to_retain"
                   ],
                   "properties": {
+                    "id": {
+                      "description": "Present exactly when the credential has claim_sets, so the sets can reference this claim.",
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,32}$"
+                    },
                     "path": {
                       "description": "[namespace, element] from the field registry.",
                       "type": "array",
@@ -111,6 +116,20 @@
                       "description": "true exactly when the offer's retention_days > 0.",
                       "type": "boolean"
                     }
+                  }
+                }
+              },
+              "claim_sets": {
+                "description": "Present only when a required field has alternative elements in the registry. Each set is one sufficient combination of claim ids, one alternative per field, most preferred first (OpenID4VP 1.0 section 6.4.1).",
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 64,
+                "items": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
                   }
                 }
               }

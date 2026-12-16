@@ -9,7 +9,8 @@ No wallet app has been tested. Both profiles pass against the wallet code of the
 - ISO 18013-7 Annex C with Apple Wallet and Safari.
 - Signed OpenID4VP with Google Wallet, sandbox first.
 - The share page in real browsers, same device and cross device.
-- The field mappings in the default registry against real credentials. For a photo ID, the registry, Apple's documentation and Multipaz disagree on element names and on the shape of the date of birth.
+- The field mappings in the default registry against real credentials. For a photo ID, Apple, Google and Multipaz disagree on element names and on the shape of the date of birth; the registry lists the alternatives, and which a real credential uses is unconfirmed.
+- Annex C requests in ISO/IEC 18013-5 version 1.1, whose `alternativeDataElements` let a wallet return one of several names instead of all it holds. It changes the request for every wallet and needs a device to verify.
 
 ## Async durable store
 

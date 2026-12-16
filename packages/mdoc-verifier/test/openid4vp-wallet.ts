@@ -11,7 +11,11 @@ export interface WalletMutation {
   credentialId?: string;
   docType?: string;
   selectDocType?: string;
-  values?: Record<string, string>;
+  /** Element names the wallet holds (default: all). It answers the first claim set it can satisfy, or declines. */
+  holds?: string[];
+  /** Drop claims whose element name is listed, from whatever claims were selected. */
+  omitElements?: string[];
+  values?: Record<string, unknown>;
   extra?: boolean;
   missing?: boolean;
   twoDocuments?: boolean;
@@ -74,8 +78,17 @@ export async function fixtureWallet(source: Awaited<ReturnType<typeof synthetic>
     (!mutation.credentialId || c.id === mutation.credentialId) &&
     (!mutation.selectDocType || c.meta.doctype_value === mutation.selectDocType));
   if (!selected) throw new Error("unknown credential");
+  const claims = selected.claims as { id?: string; path: string[] }[];
+  const held = (claim: { path: string[] } | undefined) => claim !== undefined && (!mutation.holds || mutation.holds.includes(claim.path[1]));
+  let paths = claims.map(c => [...c.path]);
+  if (selected.claim_sets) {
+    const set = selected.claim_sets.find((set: string[]) => set.every(claimId => held(claims.find(c => c.id === claimId))));
+    if (!set) throw new Error("no satisfiable claim set");
+    paths = claims.filter(c => c.id !== undefined && set.includes(c.id)).map(c => [...c.path]);
+  } else if (!claims.every(held)) throw new Error("credential query not satisfiable");
+  if (mutation.omitElements) paths = paths.filter(([, element]) => !mutation.omitElements!.includes(element));
   const transcript = await independentTranscript(mutation.origin ?? origin, mutation.nonce ?? jar.nonce, mutation.jwkThumbprint ?? thumbprint);
-  const response = await makeMdoc(source, mutation.docType ?? selected.meta.doctype_value, selected.claims.map((c: any) => c.path), transcript, mutation);
+  const response = await makeMdoc(source, mutation.docType ?? selected.meta.doctype_value, paths, transcript, mutation);
   const json: { vp_token: Record<string, string[]> } = { vp_token: { [selected.id]: [Buffer.from(response).toString("base64url")] } };
   return { data: { response: await encryptJson(json, jwk) }, json, jwk, jar, response };
 }

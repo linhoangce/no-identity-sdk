@@ -50,7 +50,7 @@ export async function readOffer(
   if (offer.expires_at <= opts.clock.nowSeconds()) return { ok: false, code: "offer_expired" };
   const hash = offerHash(offer);
   if (hash !== p.offer_sha256) return { ok: false, code: "hash_mismatch" };
-  if (checkOfferFields(offer, opts.registry).some((x) => x.code !== "unmapped_field")) return { ok: false, code: "unknown_field" };
+  if (checkOfferFields(offer, opts.registry).some((x) => x.code === "unknown_field" || x.code === "duplicate_field")) return { ok: false, code: "unknown_field" };
   const { summary, date, price, ...extra } = offer.terms;
   return {
     ok: true,

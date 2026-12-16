@@ -42,6 +42,7 @@
             },
             "additionalProperties": {
               "minItems": 1,
+              "maxItems": 8,
               "type": "array",
               "items": {
                 "type": "object",
@@ -53,6 +54,25 @@
                   "element": {
                     "type": "string",
                     "minLength": 1
+                  },
+                  "path": {
+                    "minItems": 1,
+                    "maxItems": 4,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "protocols": {
+                    "minItems": 1,
+                    "maxItems": 8,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9][a-z0-9.-]*$"
+                    },
+                    "uniqueItems": true
                   }
                 },
                 "required": [

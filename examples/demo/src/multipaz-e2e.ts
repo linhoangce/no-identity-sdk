@@ -24,10 +24,11 @@ const cases: Case[] = [
   { name: "Annex C, either document", profile: "annex-c", docTypes: [MDL, PHOTO_ID] },
   { name: "OpenID4VP, either document", profile: "openid4vp", docTypes: [MDL, PHOTO_ID] },
   { name: "OpenID4VP, either document, photo ID first", profile: "openid4vp", docTypes: [PHOTO_ID, MDL] },
-  // Known difference: the registry asks a photo ID for given_name_unicode and family_name_unicode, as Apple
-  // documents them. Multipaz's photo ID follows a later ISO/IEC 23220 draft and has given_name and family_name.
-  { name: "Annex C, photo ID (known difference in element names)", profile: "annex-c", docTypes: [PHOTO_ID], rejected: "missing_element:person.given_name" },
-  { name: "OpenID4VP, photo ID (known difference in element names)", profile: "openid4vp", docTypes: [PHOTO_ID], refused: "No matches for credential query" },
+  // The registry lists alternatives for a photo ID: the _unicode names Apple documents, requested over
+  // Annex C only, and the plain names Multipaz holds, and a plain or nested birth_date. Multipaz's date
+  // of birth is the nested one.
+  { name: "Annex C, photo ID (alternative element names)", profile: "annex-c", docTypes: [PHOTO_ID] },
+  { name: "OpenID4VP, photo ID (alternative element names)", profile: "openid4vp", docTypes: [PHOTO_ID] },
   { name: "Annex C, wallet told another origin", profile: "annex-c", docTypes: [MDL], walletOrigin: "https://other.example", refused: "SignatureVerificationException" },
   { name: "OpenID4VP, wallet told another origin", profile: "openid4vp", docTypes: [MDL], walletOrigin: "https://other.example", rejected: "verifier:device_signature_invalid" },
   { name: "Annex C, issuer the provider does not trust", profile: "annex-c", docTypes: [MDL], anchor: "issuer-ca.pem", rejected: "verifier:untrusted_issuer" },

@@ -75,6 +75,49 @@ describe("[SYN] OpenID4VP signed request and offline wallet", () => {
       expect((await verify(wallet.data, state)).docType).toBe(credential.meta.doctype_value);
     }
   });
+  const photoOffer = { ...offer, required_fields: ["person.given_name", "person.family_name", "person.birth_date"], accepted_doc_types: [PHOTO_ID] };
+  const ns = (element: string) => ({ namespace: "org.iso.23220.1", element });
+  it("leaves the Annex C-only photo ID names out of the default OpenID4VP request", async () => {
+    const state = await buildOpenId4VpRequest({ ...options, offer: photoOffer });
+    const credential = payload(state).dcql_query.credentials[0];
+    expect(credential.claims).toEqual(["given_name", "family_name", "birth_date"].map(element => ({ path: ["org.iso.23220.1", element], intent_to_retain: false })));
+    expect(credential.claim_sets).toBeUndefined();
+    expect(state.requiredElements[PHOTO_ID]).toEqual([[ns("given_name")], [ns("family_name")], [ns("birth_date")]]);
+    const wallet = await fixtureWallet(source, state.digital.data.request, origin, { holds: ["given_name", "family_name", "birth_date"] });
+    expect(Object.keys((await verify(wallet.data, state)).namespaces["org.iso.23220.1"])).toEqual(["given_name", "family_name", "birth_date"]);
+  });
+  it("expresses alternatives as claim_sets, in order of preference", async () => {
+    const everyProtocol = FieldRegistry.load({ ...DEFAULT_FIELD_REGISTRY, fields: DEFAULT_FIELD_REGISTRY.fields.map(f => ({ ...f, elements: Object.fromEntries(Object.entries(f.elements).map(([docType, sources]) => [docType, sources.map(({ protocols: _, ...rest }) => rest)])) })) });
+    const state = await buildOpenId4VpRequest({ ...options, registry: everyProtocol, offer: photoOffer });
+    const credential = payload(state).dcql_query.credentials[0];
+    const names = ["given_name_unicode", "given_name", "family_name_unicode", "family_name", "birth_date"];
+    expect(credential.claims).toEqual(names.map((element, i) => ({ id: `claim_${i}`, path: ["org.iso.23220.1", element], intent_to_retain: false })));
+    expect(credential.claim_sets).toEqual([["claim_0", "claim_2", "claim_4"], ["claim_0", "claim_3", "claim_4"], ["claim_1", "claim_2", "claim_4"], ["claim_1", "claim_3", "claim_4"]]);
+    expect(state.requiredElements[PHOTO_ID]).toEqual([[ns("given_name_unicode"), ns("given_name")], [ns("family_name_unicode"), ns("family_name")], [ns("birth_date")]]);
+    expect(state.requestedElements[PHOTO_ID]).toEqual({ "org.iso.23220.1": names });
+    const disclosed = async (holds?: string[]) => {
+      const wallet = await fixtureWallet(source, state.digital.data.request, origin, holds ? { holds } : {});
+      return Object.keys((await verify(wallet.data, state)).namespaces["org.iso.23220.1"]);
+    };
+    expect(await disclosed(["given_name", "family_name", "birth_date"])).toEqual(["given_name", "family_name", "birth_date"]);
+    expect(await disclosed(["given_name_unicode", "family_name_unicode", "birth_date"])).toEqual(["given_name_unicode", "family_name_unicode", "birth_date"]);
+    expect(await disclosed()).toEqual(["given_name_unicode", "family_name_unicode", "birth_date"]);
+    await expect(fixtureWallet(source, state.digital.data.request, origin, { holds: ["family_name", "birth_date"] })).rejects.toThrow("no satisfiable claim set");
+    const incomplete = await fixtureWallet(source, state.digital.data.request, origin, { omitElements: ["given_name_unicode"] });
+    await rejectCode(verify(incomplete.data, state), "malformed");
+  });
+  it("keeps a query without alternatives free of claim ids and claim_sets", async () => {
+    const jar = payload(await buildOpenId4VpRequest({ ...options, offer: { ...offer, required_fields: ["person.given_name", "person.family_name", "person.birth_date"], accepted_doc_types: [MDL, ID_CARD] } }));
+    for (const credential of jar.dcql_query.credentials) {
+      expect(credential.claims).toEqual(["given_name", "family_name", "birth_date"].map(element => ({ path: ["org.iso.18013.5.1", element], intent_to_retain: false })));
+      expect(credential.claim_sets).toBeUndefined();
+    }
+  });
+  it("refuses alternatives that multiply beyond the limit", async () => {
+    const fields = ["a", "b", "c"].map(id => ({ id: `club.${id}`, label: id, format: ".+", elements: { [MDL]: Array.from({ length: 5 }, (_, i) => ({ namespace: "test.synthetic", element: `${id}_${i}` })) } }));
+    const wide = FieldRegistry.load({ ...DEFAULT_FIELD_REGISTRY, fields });
+    await rejectCode(buildOpenId4VpRequest({ ...options, registry: wide, offer: { ...offer, required_fields: fields.map(f => f.id) } }), "too_many_alternatives");
+  });
   it("filters unmapped defaults but rejects explicit unmapped or unaccepted profiles", async () => {
     const unmapped = { ...offer, required_fields: ["document.driving_licence_number"], accepted_doc_types: [MDL, ID_CARD] };
     expect(Object.values((await buildOpenId4VpRequest({ ...options, offer: unmapped })).credentialIds)).toEqual([MDL]);

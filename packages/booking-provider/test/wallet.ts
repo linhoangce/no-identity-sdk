@@ -28,6 +28,7 @@ export async function certificate(ca: Awaited<ReturnType<typeof testCa>>, name: 
   return { keys, cert };
 }
 export interface WalletOptions {
+  /** The elements the wallet holds, by name. It discloses the requested ones it holds. */
   values: Record<string, unknown>;
   extras?: { namespace: string; element: string; value: unknown }[];
   omit?: string[];
@@ -76,7 +77,7 @@ export async function fixtureWallet(readerCa: Awaited<ReturnType<typeof testCa>>
       namespaces.set(ns, items); digests.set(ns, hashes);
     }
     for (const [ns, elements] of selected.namespaces) for (const element of elements.keys()) {
-      if (!options.omit?.includes(element)) await add(ns, element, options.values[element]);
+      if (Object.hasOwn(options.values, element) && !options.omit?.includes(element)) await add(ns, element, options.values[element]);
     }
     for (const extra of options.extras ?? []) await add(extra.namespace, extra.element, extra.value);
     const mso = new Map<string, unknown>([
