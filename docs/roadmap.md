@@ -4,11 +4,11 @@ These are known gaps, roughly in order of how much they block real use. None has
 
 ## Real-wallet verification
 
-No wallet app has been tested. Both profiles pass against the wallet code of the Multipaz library, [without a browser or device](wallet-testing.md#multipaz-library-without-a-device). Each profile still needs someone with the right device and relying-party access to run it and report what happens. See [Testing with a real wallet](wallet-testing.md).
+One wallet app is verified: the Multipaz Test App answered an Annex C request end to end on an Android emulator — see [Testing on an Android emulator](emulator-testing.md). Both profiles also pass against the wallet code of the Multipaz library, [without a browser or device](wallet-testing.md#multipaz-library-without-a-device). Each remaining path needs someone with the right device and relying-party access to run it and report what happens. See [Testing with a real wallet](wallet-testing.md).
 
 - ISO 18013-7 Annex C with Apple Wallet and Safari.
 - Signed OpenID4VP with Google Wallet, sandbox first.
-- The share page in real browsers, same device and cross device.
+- The share page in other real browsers, and cross-device presentation.
 - The field mappings in the default registry against real credentials. For a photo ID, Apple, Google and Multipaz disagree on element names and on the shape of the date of birth; the registry lists the alternatives, and which a real credential uses is unconfirmed.
 - Annex C requests in ISO/IEC 18013-5 version 1.1, whose `alternativeDataElements` let a wallet return one of several names instead of all it holds. It changes the request for every wallet and needs a device to verify.
 

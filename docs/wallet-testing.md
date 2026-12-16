@@ -1,18 +1,20 @@
 # Testing with a real wallet
 
-Nothing in this repository has been verified against a real wallet. The request builders and verifiers follow the published standards and pass against a synthetic wallet written for the tests, which proves they agree with each other. It does not prove that Apple Wallet, Google Wallet or any browser accepts the requests or returns responses the verifier accepts. Finding out is the most useful contribution you can make.
+One real-wallet run is on record: the [Multipaz Test App](https://multipaz.org) on an Android 16 emulator, over Chrome's Digital Credentials API and Play services' Credential Manager, answered the Annex C request and the provider completed a booking. [Testing on an Android emulator](emulator-testing.md) is the full reproduction recipe with screenshots.
 
-One check goes beyond the synthetic wallet: [Multipaz library without a device](#multipaz-library-without-a-device) runs both profiles against the wallet code of the open-source Multipaz project. It involves no browser, phone or wallet app.
+Everything else is still unverified. The request builders and verifiers follow the published standards and pass against a synthetic wallet written for the tests, which proves they agree with each other. It does not prove that Apple Wallet, Google Wallet or any other browser or wallet accepts the requests or returns responses the verifier accepts. Finding out is the most useful contribution you can make.
+
+A second check needs no device: [Multipaz library without a device](#multipaz-library-without-a-device) runs both profiles against the wallet code of the open-source Multipaz project. It involves no browser, phone or wallet app.
 
 **Use test identities only.** Never post real names, birth dates, document numbers, wallet responses, share links or private keys in an issue or pull request.
 
 ## What is untested
 
-| Profile | Protocol identifier | Untested |
+| Profile | Protocol identifier | Status |
 | --- | --- | --- |
-| ISO 18013-7 Annex C | `org-iso-mdoc` | Whether Safari and Apple Wallet accept the request, and whether the verifier accepts the response. |
+| ISO 18013-7 Annex C | `org-iso-mdoc` | Verified with the Multipaz Test App's mDL on an Android emulator in Chrome. Still open: Safari and Apple Wallet. |
 | Signed OpenID4VP | `openid4vp-v1-signed` | Whether Google Wallet accepts the request in its sandbox or in production, and whether the verifier accepts the response. The session transcript encoding in `packages/mdoc-verifier/src/index.ts` is one known open point. |
-| Share page | both | Behavior of `navigator.credentials.get` in real browsers, on the same device and across devices. |
+| Share page | both | Verified for Chrome on Android, same device. Still open: Safari, other browsers, cross-device presentation. |
 
 The field mappings in `packages/protocol/src/registry.ts` were written from vendor documentation and are also unconfirmed against real credentials.
 
@@ -111,7 +113,7 @@ For OpenID4VP, start the provider with `--profile openid4vp --trust-mode google-
 
 ## Multipaz Test App on Android
 
-The [Multipaz](https://github.com/openwallet-foundation/multipaz) Test App is an open-source wallet that holds fictional test documents. Its source shows a warning for a requester it does not know instead of refusing it, so it should need no relying-party registration. This section is the setup for running the demo provider against it on an Android phone connected by USB. No result of such a run is recorded here yet, and a pass with Multipaz would not be a pass with Apple Wallet or Google Wallet.
+The [Multipaz](https://github.com/openwallet-foundation/multipaz) Test App is an open-source wallet that holds fictional test documents. Its source shows a warning for a requester it does not know instead of refusing it, so it should need no relying-party registration. This section is the setup for running the demo provider against it on an Android phone connected by USB. The run on record used an emulator instead; see [Testing on an Android emulator](emulator-testing.md). A pass with Multipaz is not a pass with Apple Wallet or Google Wallet.
 
 One-time setup:
 
@@ -200,7 +202,13 @@ A reason is one of the fixed words below, a verifier error code or a registry fi
 
 ## What each wallet needs from you
 
-These prerequisites come from the vendors' own pages, which were reachable when this guide was written. This project has not been through either process, so treat the summaries as pointers and the linked pages as the authority.
+These prerequisites come from the vendors' own pages, which were reachable when this guide was written. Treat the summaries as pointers and the linked pages as the authority.
+
+**Multipaz Test App** (verified — see [Testing on an Android emulator](emulator-testing.md))
+
+- Install the APK from [multipaz.org/testapp.html](https://multipaz.org/testapp.html), then create test documents in the Software Secure Area. The documents need the document PIN `1111` plus a device lockscreen PIN or biometric at presentation time.
+- A Google account must be signed into the device or Credential Manager surfaces no local providers.
+- Run the provider with the Multipaz test issuer as the trust anchor for the mDL doc type (`.demo/multipaz-testapp-iaca.pem`, written by `pnpm demo:init`) and the Annex C profile. The emulator page has the full command.
 
 **Google Wallet**
 
