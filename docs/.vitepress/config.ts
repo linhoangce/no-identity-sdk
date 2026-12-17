@@ -4,7 +4,7 @@ import { collectPage, writeLlms } from "./llms.ts";
 const repo = "https://github.com/linhoangce/no-identity-sdk";
 const site = "https://linhoangce.github.io/no-identity-sdk/";
 const base = "/no-identity-sdk/";
-const description = "TypeScript SDKs that let a personal AI agent book for a traveler without ever receiving the traveler's identity.";
+const description = "TypeScript SDKs for AI agents and booking providers. Your wallet sends ID details directly to the provider. Your agent gets the booking confirmation.";
 
 const sidebar: DefaultTheme.SidebarItem[] = [
   { text: "Introduction", items: [{ text: "Getting started", link: "/getting-started" }, { text: "The web demo", link: "/demo" }] },
@@ -46,7 +46,14 @@ export default defineConfig({
   description,
   lang: "en-US",
   base,
-  head: [["meta", { name: "theme-color", content: "#0b2545" }]],
+  head: [
+    ["meta", { name: "theme-color", content: "#0b2545" }],
+    ["meta", { property: "og:type", content: "website" }],
+    ["meta", { property: "og:site_name", content: "No Identity SDK" }],
+    ["meta", { property: "og:image", content: `${site}social-preview.png` }],
+    ["meta", { property: "og:image:alt", content: "No Identity SDK: the AI agent sends a booking request to the airline, while the wallet sends ID details directly to the airline." }],
+    ["meta", { name: "twitter:card", content: "summary_large_image" }],
+  ],
   markdown: {
     // Mermaid blocks, such as the flow diagram included from the README, are drawn in the browser by MermaidDiagram.
     config(md) {
@@ -60,6 +67,9 @@ export default defineConfig({
   // Every page points agents at its Markdown copy and at llms.txt (https://llmstxt.org).
   transformPageData: collectPage,
   transformHead: ({ pageData }) => [
+    ["meta", { property: "og:title", content: pageData.title || "No Identity SDK" }],
+    ["meta", { property: "og:description", content: pageData.description || description }],
+    ["meta", { property: "og:url", content: pageData.relativePath === "index.md" ? site : site + pageData.relativePath.replace(/\.md$/, ".html") }],
     ["link", { rel: "alternate", type: "text/markdown", href: `${base}${pageData.relativePath}` }],
     ["link", { rel: "describedby", href: `${base}llms.txt` }],
   ],
@@ -81,7 +91,7 @@ export default defineConfig({
       [`${repo}/blob/main/CHANGELOG.md`]: "Changes by release.",
     },
     notes: [
-      "- Early preview: tested with a synthetic wallet only, not with Apple Wallet, Google Wallet or any other real wallet. Use synthetic identities only, never real identities or real bookings.",
+      "- Early preview: the Multipaz Test App completed an Annex C presentation on an Android emulator. Apple Wallet and Google Wallet remain unverified. Use synthetic identities only, never real identities or real bookings.",
       "- The packages are on npm: `npm install @no-identity/agent` for a personal agent, `npm install @no-identity/booking-provider` for a booking provider.",
       "- The personal agent never receives identity values: the traveler's wallet sends them to the booking provider. Code on the agent side must not ask for, store, log or forward a name, birth date or document number.",
       "- Agents use `@no-identity/agent` (`AgentClient`); booking providers use `@no-identity/booking-provider` (`createBookingService`).",
