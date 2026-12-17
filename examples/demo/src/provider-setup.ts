@@ -45,6 +45,7 @@ export const PROVIDER_HELP = `  --origin <url>        Public origin of this prov
   --doc-type <type>     Document type the offer accepts. Repeatable. Default ${MDL}.
   --field <id>          Registry field the offer requires. Repeatable.
                         Default person.given_name, person.family_name and person.birth_date.
+                        The synthetic driving licence demo also requests document.driving_licence_number.
   --show-values         Print disclosed identity values. Test identities only.`;
 
 export type ProviderValues = ReturnType<typeof parseArgs<{ options: typeof providerOptions }>>["values"];
@@ -63,10 +64,12 @@ export async function createDemoProvider(values: ProviderValues, hooks: Provider
   const trustMode = values["trust-mode"] as "google-sandbox" | "google-direct-rp";
   if (!TRUST_MODES.includes(trustMode)) fail(`--trust-mode must be one of: ${TRUST_MODES.join(", ")}.`);
   const docTypes = values["doc-type"].length ? values["doc-type"] : [MDL];
-  const fields = values.field.length ? values.field : ["person.given_name", "person.family_name", "person.birth_date"];
+  const synthetic = profile === "synthetic";
+  const defaultFields = ["person.given_name", "person.family_name", "person.birth_date"];
+  if (synthetic && docTypes.length === 1 && docTypes[0] === MDL) defaultFields.push("document.driving_licence_number");
+  const fields = values.field.length ? values.field : defaultFields;
   const showValues = values["show-values"];
 
-  const synthetic = profile === "synthetic";
   const readerKeyFile = values["reader-key"] ? userPath(values["reader-key"]) : synthetic ? statePath("reader-key.pem") : fail("--reader-key is required for this profile.");
   const readerChainFile = values["reader-chain"] ? userPath(values["reader-chain"]) : synthetic ? statePath("reader-chain.pem") : fail("--reader-chain is required for this profile.");
   const anchorArgs = values["trust-anchor"].length || !synthetic ? values["trust-anchor"] : docTypes.map(docType => `${docType}=${statePath("issuer-ca.pem")}`);

@@ -29,7 +29,7 @@ pnpm demo:init        # once: writes synthetic keys and certificates to .demo/
 pnpm demo:web         # prints a "Playground:" link to open in a browser
 ```
 
-The page shows a phone where an agent chat hands off to the provider's page and an Apple Wallet style consent sheet, next to a live view of every request between traveler, agent, provider and wallet. The wallet screen is a simulation backed by the synthetic wallet, and no real wallet has been verified. [The web demo](demo.md) explains what each part shows. If you created `.demo/` before the demo offer changed, run `pnpm demo:init --force` once.
+The page shows a phone where an agent chat hands off to the provider's page and an Apple Wallet style consent sheet, next to a live view of every request between traveler, agent, provider and wallet. The wallet screen is a simulation backed by the synthetic wallet. [The web demo](demo.md) explains what each part shows. If you created `.demo/` before the demo offer changed, run `pnpm demo:init --force` once.
 
 To run each party as its own command instead, so you can watch separate processes or put a real browser and wallet in the middle:
 

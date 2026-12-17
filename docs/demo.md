@@ -16,11 +16,11 @@ Tap the suggestion in the phone to start. The [landing page](/#demo) plays the s
 
 | Part | In the demo |
 | --- | --- |
-| Booking provider | The SDK's provider service (`createBookingService`) with a demo offer: a Pacific Air flight from Los Angeles to San Francisco that needs the traveler's given name, family name and date of birth. |
+| Booking provider | The SDK's provider service (`createBookingService`) with a fictional Pacific Air flight from Los Angeles to San Francisco. The offer requests a driving licence number, given name, family name and date of birth. |
 | Personal agent | The SDK's agent client (`AgentClient`). Its chat wording is scripted; there is no language model. Every request it makes is signed, and every response it receives is shown. |
 | Offer, booking intent, request proofs | Signed and verified by the SDK. |
 | Wallet request | Built and signed by the SDK's Annex C adapter (`org-iso-mdoc`), with a synthetic reader certificate named after the provider. |
-| Wallet | A synthetic wallet answers the request with a synthetic credential for a fictional person. The consent sheet is drawn to look like Apple Wallet and is labelled as a simulation. No real wallet has been verified. |
+| Wallet | A synthetic wallet answers with a fictional credential. The Apple Wallet-style consent sheet is a simulation. The [Multipaz Test App run on an Android emulator](emulator-testing.md) was a separate test. |
 | Encryption and verification | The wallet's response is encrypted to the provider and verified by the SDK. |
 
 ## Reading the routing view

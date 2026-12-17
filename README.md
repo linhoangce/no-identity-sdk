@@ -1,8 +1,75 @@
 # No Identity SDK
 
-TypeScript SDKs that let a personal AI agent book on a traveler's behalf without the agent ever receiving the traveler's identity. The traveler approves one exact offer with their agent, then separately approves sharing identity from their digital wallet. The wallet sends that identity straight to the booking provider. The agent gets a status and a booking locator, never a name, birth date or document number.
+**Delegate the task, not your identity.**
 
-**Status: early preview, synthetic data only.** The agent-to-provider flow is implemented and tested end to end with a synthetic wallet. It has not been verified against Apple Wallet, Google Wallet or any other real wallet, and that is where help is most wanted. Do not use it with real identities or real bookings.
+Should an AI agent need to know who you are to act on your behalf?
+
+If an airline needs your passport number, why should your AI agent see it?
+
+**No Identity SDK separates authorization from identity disclosure.** Giving an agent permission to act on your behalf doesn't give it access to your ID.
+
+**When the agent fills in the form**, it receives the same personal details as the service.
+
+```text
+You ── ID details ──► AI agent ── completed form ──► Service
+```
+
+**With No Identity SDK**, you approve the transaction with your agent and separately consent to sharing identity details in your wallet.
+
+```text
+You ── approval ──► AI agent ── intent ────► Service
+                                                ▲
+Your wallet ─────────── identity ───────────────┘
+```
+
+Your wallet sends the requested details directly to the service. The agent sees **which fields are required** without seeing **their values**.
+
+**Travel is our first implementation.** The same question applies to scheduling a medical appointment or proving your age at checkout: what does the service need to know that the agent doesn't? Those are possible applications, not supported integrations.
+
+## See it in a flight booking
+
+**Early preview.** Use synthetic data only. Do not use real identities or make real bookings.
+
+In this scripted demo, you approve a specific flight with your agent, then approve sharing a **synthetic driving licence number** in the simulated wallet. Follow the green rows: Pacific Air gets the identity details. The agent gets a booking status and locator.
+
+[![Play the 30-second demo: the wallet shares a licence number with Pacific Air and the agent receives a booking locator.](.github/demo-preview.jpg)](https://linhoangce.github.io/no-identity-sdk/booking-demo.mp4)
+
+[Watch the video (30s)](https://linhoangce.github.io/no-identity-sdk/booking-demo.mp4) or [step through the requests](https://linhoangce.github.io/no-identity-sdk/demo/index.html).
+
+## Tested with the Multipaz Test App
+
+In a separate run on an Android emulator, Chrome opened the Android credential selector and Multipaz asked for consent. This test shared **name and date of birth** from a synthetic driving licence, not the licence number shown in the video.
+
+<p>
+  <img src="docs/public/emulator/credential-selector.png" width="220" alt="Android's credential selector offers a test driving licence to the local booking provider.">
+  <img src="docs/public/emulator/wallet-consent.png" width="220" alt="Multipaz asks for consent to share the test holder's name and date of birth.">
+</p>
+
+The provider accepted the wallet response and the agent printed `Booking completed. Locator: 985E273465`. [Reproduce the test and see all seven screenshots](docs/emulator-testing.md).
+
+## Start building
+
+Choose the TypeScript SDK for your side of the booking:
+
+| Quickstart | Install |
+| --- | --- |
+| [Build a personal agent](docs/agent-quickstart.md) | `npm install @no-identity/agent` |
+| [Accept bookings as a provider](docs/provider-quickstart.md) | `npm install @no-identity/booking-provider` |
+
+Both SDKs use `@no-identity/protocol`, `@no-identity/mdoc-request` and `@no-identity/mdoc-verifier`. You only need these packages directly for custom integrations.
+
+### Run the demo locally
+
+From a clone of this repository, with Node.js 22.13 or later and pnpm 9.4.0:
+
+```sh
+pnpm install --frozen-lockfile
+pnpm build
+pnpm demo:init
+pnpm demo:web
+```
+
+Open the `Playground:` link it prints. [Getting started](docs/getting-started.md) also covers the three-terminal demo and the packed consumer.
 
 ## How it works
 
@@ -32,6 +99,8 @@ sequenceDiagram
 
 ## What is verified
 
+Apple Wallet and Google Wallet remain unverified.
+
 | Area | State |
 | --- | --- |
 | Agent and provider flow: signed offers, booking intents, request proofs, replay protection, idempotent completion | Tested with synthetic data, in process and over real HTTP. |
@@ -42,34 +111,9 @@ sequenceDiagram
 | Issuer revocation checking | Not implemented. |
 | npm packages | Published to npm under `@no-identity`. |
 
-## Packages
-
-| You are building | Use |
-| --- | --- |
-| A personal agent that books for a traveler | `@no-identity/agent` |
-| A booking provider that accepts those bookings | `@no-identity/booking-provider` |
-
-Both build on three lower-level packages that you only need directly for custom integrations: `@no-identity/protocol` (signed offers, booking intents, field registry, request proofs and wire schemas), `@no-identity/mdoc-request` (wallet request builders) and `@no-identity/mdoc-verifier` (wallet response verification).
-
-```sh
-npm install @no-identity/agent            # personal agent
-npm install @no-identity/booking-provider # booking provider
-```
-
-## Try it
-
-Watch a recorded run on the [project site](https://linhoangce.github.io/no-identity-sdk/#demo): a phone where an agent chat hands off to the provider's page and a simulated wallet, next to every request between traveler, agent, provider and wallet. To run it yourself you need Node.js 22.13 or later and pnpm 9.4.0:
-
-```sh
-pnpm install --frozen-lockfile
-pnpm build
-pnpm demo:init
-pnpm demo:web
-```
-
-Then open the `Playground:` link it prints. [Getting started](docs/getting-started.md) covers every command, the checks a change has to pass, the three-terminal demo and the packed consumer.
-
 ## Help wanted
+
+Star this repo to find it again as we test more wallets, or [follow the wallet testing roadmap](docs/roadmap.md#real-wallet-verification).
 
 - **Wallet testing.** If you have an Android phone with Google Wallet, an iPhone with an ID in Apple Wallet, or relying-party access with either, [Testing with a real wallet](docs/wallet-testing.md) explains how to run the demo provider against it and what to report.
 - **Roadmap items.** The [roadmap](docs/roadmap.md) lists what is missing, including a durable store, an agent linking flow and an MCP tool wrapper.

@@ -64,8 +64,10 @@ try {
   await seen("provider", provider, /^Reservation recorded /m, 10);
   assert.equal(provider.output.match(/^Reservation recorded /gm)?.length, 1, provider.output);
   assert.ok(provider.output.includes(`person.given_name (${WALLET_VALUES.given_name!.length} characters)`), provider.output);
-  // The default offer requires the given name, family name and date of birth, so those are the values disclosed.
-  for (const value of [WALLET_VALUES.given_name!, WALLET_VALUES.family_name!, WALLET_VALUES.birth_date!]) {
+  assert.ok(provider.output.includes(`document.driving_licence_number (${WALLET_VALUES.document_number!.length} characters)`), provider.output);
+  const disclosed = ["given_name", "family_name", "birth_date", "document_number"];
+  for (const field of disclosed) {
+    const value = WALLET_VALUES[field]!;
     assert.ok(!agentOutput.includes(value), `the agent's output contains the identity value "${value}"`);
     assert.ok(!provider.output.includes(value), `the provider printed the identity value "${value}" without --show-values`);
   }
@@ -110,7 +112,7 @@ ${web.output}`);
   assert.equal(sharePage.status, 200);
   const requests = JSON.parse((await sharePage.text()).match(/<script id="wallet-request"[^>]*>([\s\S]*?)<\/script>/)![1]!);
   const review = await api("wallet/request", { requests });
-  assert.deepEqual(review.elements.map((entry: { element: string }) => entry.element), ["given_name", "family_name", "birth_date"]);
+  assert.deepEqual(review.elements.map((entry: { element: string }) => entry.element), disclosed);
   const submission = await api("wallet/consent", { requestId: review.requestId, decision: "approve" });
   const accepted = await fetch(`${share.url}/response`, { method: "POST", headers: { "Content-Type": "application/json", Origin: webOrigin }, body: JSON.stringify(submission) });
   assert.equal(accepted.status, 200, await accepted.text());
@@ -119,11 +121,13 @@ ${web.output}`);
   assert.match(booked.found.locator, /^[A-Z0-9]{4,12}$/);
   assert.equal(booked.view.provider.reservations.length, 1);
   assert.equal(booked.view.provider.reservations[0].fields.find((field: { id: string }) => field.id === "person.given_name")?.length, [...WALLET_VALUES.given_name!].length);
+  assert.equal(booked.view.provider.reservations[0].fields.find((field: { id: string }) => field.id === "document.driving_licence_number")?.length, WALLET_VALUES.document_number!.length);
   assert.equal(booked.view.check.identityValuesFound, 0);
   assert.ok(booked.view.check.agentResponses > 0);
   assert.ok(trace.some(event => event.from === "wallet" && event.to === "provider" && event.carries === "identity"), "the trace has no identity event from the wallet to the provider");
   assert.ok(!trace.some(event => event.carries === "identity" && (event.from === "agent" || event.to === "agent")), "the trace has an identity event on the agent lane");
-  for (const value of [WALLET_VALUES.given_name!, WALLET_VALUES.family_name!, WALLET_VALUES.birth_date!]) {
+  for (const field of disclosed) {
+    const value = WALLET_VALUES[field]!;
     assert.ok(!agentFacing.some(body => body.includes(value)), `a web demo response contains the identity value "${value}"`);
     assert.ok(!web.output.includes(value), `the web demo printed the identity value "${value}" without --show-values`);
   }

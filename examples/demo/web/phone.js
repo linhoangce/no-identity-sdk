@@ -172,7 +172,7 @@ export function createPhone({ api, refresh, load = fetch }) {
       el("div", { class: "page-body" },
         el("p", { class: "page-eyebrow", text: "Last step" }),
         el("h1", { text: "Verify your identity" }),
-        el("p", { class: "page-lead", text: "Every passenger's name and date of birth must match their government ID before we can issue a ticket." }),
+        el("p", { class: "page-lead", text: "Review the details below. Your wallet sends them directly to us, not to your agent." }),
         el("section", { class: "page-trip" },
           departs?.length === 2 && arrives?.length === 2
             ? el("div", { class: "page-route" },
@@ -273,7 +273,11 @@ export function createPhone({ api, refresh, load = fetch }) {
     byId("wallet-reader").textContent = host;
     byId("wallet-doc").textContent = DOCUMENTS[review.docType] ?? review.docType;
     byId("wallet-holder").textContent = review.card.holder;
-    byId("wallet-elements").replaceChildren(...review.elements.map(({ element }) => el("li", {}, el("span", { text: ELEMENTS[element] ?? element }))));
+    byId("wallet-elements").replaceChildren(...review.elements.map(({ element }) => {
+      const text = review.docType === "org.iso.18013.5.1.mDL" && element === "document_number"
+        ? "Driver's License Number" : ELEMENTS[element] ?? element;
+      return el("li", {}, el("span", { text }));
+    }));
     byId("wallet-storage").textContent = `${requester} ${review.elements.some(entry => entry.retain) ? "may store" : "will not store"} this information.`;
     face.className = "face";
     hint.textContent = "Confirm to share with Face ID";

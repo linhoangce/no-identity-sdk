@@ -1,12 +1,12 @@
 ---
 layout: home
 title: No Identity SDK
-titleTemplate: Your agent books. It never sees your ID.
+titleTemplate: Delegate the task, not your identity.
 
 hero:
   name: No Identity SDK
-  text: Your agent books. It never sees your ID.
-  tagline: TypeScript SDKs for AI agents and booking providers. The traveler's wallet sends identity straight to the provider; the agent gets a status and a booking locator.
+  text: Delegate the task, not your identity.
+  tagline: Let an AI agent book your flight without seeing your ID number. Your wallet shares it directly with the airline. Your agent gets the booking confirmation.
   actions:
     - theme: brand
       text: Get started
@@ -35,7 +35,7 @@ features:
 
 ## Demo
 
-Ari, a personal agent, books a flight to San Francisco. On the right is every request between the traveler, the agent, the airline and the wallet; green rows carry identity, and none of them touches the agent.
+Ari books a flight to San Francisco in a scripted chat. Follow the green rows on the right: the simulated wallet sends a synthetic driving licence number directly to Pacific Air. Ari gets the booking locator, never the licence number.
 
 <div class="demo-frame"><iframe src="demo/index.html?autoplay" title="The No Identity web demo booking a flight" loading="lazy"></iframe></div>
 
@@ -48,7 +48,7 @@ Ari, a personal agent, books a flight to San Francisco. On the right is every re
 ## Status
 
 ::: warning Early preview
-The agent and provider flow is tested end to end with a synthetic wallet, in process and over HTTP. It has not been verified against Apple Wallet, Google Wallet or any other real wallet. Do not use it with real identities or real bookings. See [what is verified](/protocol#presentation-profiles) and the [roadmap](/roadmap).
+The demo uses a simulated wallet. In a separate [Android emulator test](/emulator-testing), the full booking flow worked in Chrome with the Multipaz Test App and a synthetic driving licence (ISO 18013-7 Annex C). Apple Wallet and Google Wallet remain unverified. Do not use real identities or make real bookings. See [what is verified](/protocol#presentation-profiles) and the [roadmap](/roadmap).
 :::
 
 ## Packages
