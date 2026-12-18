@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Breaking: `@no-identity/booking-provider` refuses a `testOnly` presentation adapter, such as the Google sandbox one, unless `environment` is `"test"`; before, only `environment: "production"` refused it, so a service that left `environment` unset accepted the shared sandbox requester. `serviceId` must equal `origin`, as the protocol documents.
+- `@no-identity/booking-provider` deletes the identity values of a transaction that can no longer book: when it turns `authorization_required`, and once its continuation has expired. Before, they stayed in the store indefinitely, even for an offer with `retention_days: 0`.
+- Breaking: `AgentClient` refuses a `serviceId` that is not an HTTPS origin, or `http://localhost` for local runs, so request proofs, continuations and share links never travel in cleartext.
+- `pnpm demo:init` writes private keys readable by their owner only.
+- Development dependencies: vitest runs on vite 8.3.8 and the documentation site on vite 6.4.6, which fix advisories including remote code execution through a network-exposed dev server. The release workflow no longer restores a dependency cache in the job that publishes.
 - A `release` workflow publishes the five `@no-identity` packages to npm when a `v*` tag is pushed: it checks the tag matches every package version, runs the full check suite, publishes the verified tarballs in dependency order with provenance, and opens a GitHub Release.
 - `pnpm demo:web`: a local web demo with a phone screen (agent chat, provider share page, simulated wallet consent sheet) next to a live view of every request between traveler, agent, provider and wallet. The wallet screen is a simulation backed by the synthetic wallet.
 - A documentation site and landing page built with VitePress and published to GitHub Pages. The landing page plays a recorded run of the web demo step by step in a loop, and a full-screen version lets visitors take each step; `pnpm demo:record` makes the recording and `--check` keeps it in step with the demo; each deploy, and a weekly rebuild, replays a freshly recorded run so the flight date stays ahead.

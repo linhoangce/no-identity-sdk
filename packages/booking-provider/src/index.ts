@@ -71,12 +71,11 @@ export function createBookingService(config: BookingServiceConfig): Hono {
   const c = { ...config, registry: FieldRegistry.load(config.registryDocument) };
   if ((c.presentation === undefined) === (c.readerAuthSigner === undefined) || (c.presentation !== undefined && (!Array.isArray(c.presentation) || c.presentation.length === 0 || new Set(c.presentation.map(a => a.protocol)).size !== c.presentation.length))) throw new Error("invalid service configuration");
   const presentation = c.presentation ? [...c.presentation] : [createAnnexCAdapter({ readerAuthSigner: c.readerAuthSigner! })];
-  if (c.environment === "production" && presentation.some(adapter => adapter.testOnly)) throw new Error("invalid service configuration");
+  if (c.environment !== "test" && presentation.some(adapter => adapter.testOnly)) throw new Error("invalid service configuration");
   const origin = new URL(c.origin);
   const localTestOrigin = c.environment === "test" && origin.protocol === "http:" && origin.hostname === "localhost";
-  if (origin.origin !== c.origin || (origin.protocol !== "https:" && !localTestOrigin) || !c.serviceName.length || c.serviceName.length > 120 || ![c.shareTtlSeconds, c.continuationTtlSeconds].every(n => Number.isSafeInteger(n) && n > 0)) throw new Error("invalid service configuration");
+  if (origin.origin !== c.origin || c.serviceId !== c.origin || (origin.protocol !== "https:" && !localTestOrigin) || !c.serviceName.length || c.serviceName.length > 120 || ![c.shareTtlSeconds, c.continuationTtlSeconds].every(n => Number.isSafeInteger(n) && n > 0)) throw new Error("invalid service configuration");
   const registryDocument = structuredClone(c.registryDocument);
-  new URL(c.serviceId);
   if (registryDocument.version !== config.registry.version || registryDocument.fields.some(f => {
     const registered = config.registry.get(f.id);
     return !registered || registered.label !== f.label || registered.format !== f.format || canonicalJson(registered.elements) !== canonicalJson(f.elements);
@@ -89,9 +88,18 @@ export function createBookingService(config: BookingServiceConfig): Hono {
   });
   const token = (row: TransactionRow, purpose: "share" | "continuation") => createHmac("sha256", secret).update(`${purpose}:${row.txn_id}:${row.agentKid}`).digest("base64url");
   const log = (event: string, txn_id?: string, code?: string, reason?: string) => { try { c.log?.({ event, ...(txn_id ? { txn_id } : {}), ...(code ? { code } : {}), ...(reason ? { reason } : {}) }); } catch { /* Logging cannot affect a transaction. */ } };
+  // Identity values of a transaction that can no longer book are never needed again.
+  function purgeIdentities(t: TransactionTables) {
+    const now = c.clock.nowSeconds();
+    for (const id of [...t.identities.keys()]) {
+      const row = t.transactions.get(id);
+      if (!row || row.state === "authorization_required" || (row.state === "identity_accepted" && now > row.continuationExpires!)) t.identities.delete(id);
+    }
+  }
   function recordReplay(t: TransactionTables, key: string, expires: number, status: 401 | 409) {
     const cutoff = c.clock.nowSeconds() - 5;
     for (const [record, expiry] of t.replays) if (expiry < cutoff) t.replays.delete(record);
+    purgeIdentities(t);
     if (t.replays.has(key)) return reject("replayed", status);
     t.replays.set(key, expires);
   }
@@ -293,6 +301,7 @@ document.getElementById('continue').addEventListener('click', async () => {
       if (failure) {
         latest.state = "authorization_required";
         latest.authorizationError = failure;
+        t.identities.delete(row.txn_id);
         return { kind: "authorization" as const, code: failure };
       }
       if (!reconcile && c.clock.nowSeconds() > latest.continuationExpires!) return reject("conflict", 409);
@@ -312,6 +321,7 @@ document.getElementById('continue').addEventListener('click', async () => {
             const latest = t.transactions.get(row.txn_id)!;
             latest.state = "authorization_required";
             latest.authorizationError = failure;
+            t.identities.delete(row.txn_id);
           });
           return reject(failure, 409);
         }

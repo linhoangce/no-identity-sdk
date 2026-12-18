@@ -91,6 +91,7 @@ describe("presentation adapters", () => {
       { ...at("http://example.com"), environment: "test" as const },
       { ...at("http://localhost.example.com"), environment: "test" as const },
       { ...at("http://127.0.0.1:8787"), environment: "test" as const },
+      { origin: "http://localhost:8787", serviceId: "https://other.synthetic.example", environment: "test" as const },
     ]) expect(() => createBookingService({ ...config, ...overrides })).toThrow("invalid service configuration");
   });
 

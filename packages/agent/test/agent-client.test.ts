@@ -116,6 +116,13 @@ describe("no-identity/0.2 personal-agent client", () => {
     expect(await code(stranger.authorizeAndCreate((await stranger.listOffers()).offers[0]!, { passengerRef: "P1" }))).toBe("agent_not_linked");
   });
 
+  it("only contacts an HTTPS origin, or http://localhost", async () => {
+    const { svc, clock, agentKey } = await setup();
+    const client = (serviceId: string) => new AgentClient({ serviceId, serviceKeys: [svc.key.publicJwk], registry: DEFAULT_FIELD_REGISTRY, agentKey, clock, fetchImpl: svc.fetchImpl });
+    for (const serviceId of ["http://rail.synthetic.test", "http://127.0.0.1:8787", "https://rail.synthetic.test/path", "ftp://rail.synthetic.test"]) expect(() => client(serviceId)).toThrow("origin_not_allowed");
+    for (const serviceId of ["https://rail.synthetic.test", "http://localhost:8787"]) expect(() => client(serviceId)).not.toThrow();
+  });
+
   it("rejects catalogs and offers it cannot verify", async () => {
     const { svc, client, clock, agentKey } = await setup();
     const otherKey = await generateSigningKey();

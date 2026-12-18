@@ -27,10 +27,10 @@ jobs:
         with:
           persist-credentials: false
       - uses: pnpm/action-setup@v6
+      # No dependency cache: a cache another workflow wrote must not reach a job that can publish.
       - uses: actions/setup-node@v6
         with:
           node-version: 24
-          cache: pnpm
           registry-url: https://registry.npmjs.org
       - run: pnpm install --frozen-lockfile
       - name: Check the tag matches every package version

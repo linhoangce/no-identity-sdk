@@ -30,7 +30,7 @@ export class AgentClientError extends Error {
 }
 
 export interface ClientOptions {
-  /** The service id from its offers; the only origin this client contacts. */
+  /** The service id from its offers; the only origin this client contacts. An HTTPS origin, or http://localhost for local runs. */
   serviceId: string;
   /** The service's offer-signing keys, pinned when the user linked this agent to the service. */
   serviceKeys: readonly JWK[];
@@ -61,7 +61,10 @@ export class AgentClient {
   private readonly bookings = new Map<string, Booking>();
 
   constructor(private readonly opts: ClientOptions) {
-    this.origin = new URL(opts.serviceId).origin;
+    const url = new URL(opts.serviceId);
+    // Request proofs, continuations and share links must not cross the network in cleartext.
+    if (url.origin !== opts.serviceId || (url.protocol !== "https:" && !(url.protocol === "http:" && url.hostname === "localhost"))) throw new AgentClientError("origin_not_allowed");
+    this.origin = url.origin;
     this.registry = FieldRegistry.load(opts.registry);
     this.registryHash = contentHash(opts.registry);
   }
