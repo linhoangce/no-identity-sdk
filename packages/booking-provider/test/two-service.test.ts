@@ -55,7 +55,7 @@ async function setup(profile: Profile, direct = false) {
         ? createOpenId4VpAdapter({ signer: direct ? signer : sharedSigner, trustMode: direct ? "google-direct-rp" : "google-sandbox", rpMetadata: new Uint8Array([1, 2, 3]) })
         : createAnnexCAdapter({ readerAuthSigner: signer })],
       trustAnchors: { [docType]: [new Uint8Array((profile === "gw" ? source.ca.certificate : issuerCa.certificate).rawData)] },
-      store, clock, shareTtlSeconds: 900, continuationTtlSeconds: 900,
+      store, clock, shareTtlSeconds: 900, continuationTtlSeconds: 900, environment: "test" as const,
       sink: { async reserve(r: Reservation) { bookings.push(structuredClone(r)); }, async lookup(key: string) { return bookings.some(b => b.reservation_key === key); } },
       log: (event: unknown) => { logs.push(JSON.stringify(event)); },
     };

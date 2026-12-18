@@ -203,6 +203,7 @@ describe("[SYN] OpenID4VP service adapter", () => {
   it("refuses production sandbox and leaves direct-RP notices unset", async () => {
     const sandbox = await setup();
     expect(() => createBookingService({ ...sandbox.config, environment: "production" })).toThrow("invalid service configuration");
+    expect(() => createBookingService({ ...sandbox.config, environment: undefined })).toThrow("invalid service configuration");
     const direct = await setup({ direct: true }), created = await direct.create(), view = await direct.page(created.url);
     expect(direct.gw.testOnly).toBeUndefined();
     expect(direct.gw.pageNotice).toBeUndefined();

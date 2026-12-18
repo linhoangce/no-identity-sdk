@@ -1,7 +1,7 @@
 // State and file helpers shared by the demo commands. All key material written here is
 // synthetic and for local testing only.
 
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { importSigningKey } from "@no-identity/protocol";
@@ -64,8 +64,11 @@ export function readState(name: string): Buffer {
 }
 
 export function writeState(name: string, data: string): void {
-  mkdirSync(stateDir, { recursive: true });
-  writeFileSync(statePath(name), data);
+  mkdirSync(stateDir, { recursive: true, mode: 0o700 });
+  // Private keys are readable by their owner only; chmod also covers a file --force replaces.
+  const mode = /key\.(json|pem)$/.test(name) ? 0o600 : 0o644;
+  writeFileSync(statePath(name), data, { mode });
+  chmodSync(statePath(name), mode);
 }
 
 export const readJson = (name: string) => JSON.parse(readState(name).toString("utf8"));

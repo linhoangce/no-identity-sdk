@@ -245,6 +245,17 @@ describe("protected offline service flow", () => {
     await h.complete(created.txn_id, accepted.continuation);
     expect(h.store.transaction(t => t.identities.has(created.txn_id))).toBe(false);
   });
+  it("deletes identity values once a transaction can no longer book", async () => {
+    const expired = await setup({ retention: 30, continuationTtlSeconds: 30 }); const first = await expired.accept(); expired.clock.advance(31);
+    expect(expired.store.transaction(t => t.identities.has(first.created.txn_id))).toBe(true);
+    await expired.status(first.created.txn_id);
+    expect(expired.store.transaction(t => t.identities.has(first.created.txn_id))).toBe(false);
+    const changed = await setup({ retention: 30 }); const second = await changed.accept();
+    changed.setCurrent({ ...changed.current()!, offer_sha256: "different" });
+    expect((await changed.complete(second.created.txn_id, second.accepted.continuation)).data).toEqual({ error: "offer_changed" });
+    expect(changed.store.transaction(t => t.identities.has(second.created.txn_id))).toBe(false);
+    expect(changed.sink.calls).toBe(0);
+  });
   it("bounds long share labels and handles empty catalogs", async () => {
     const h = await setup({ longName: true });
     expect((await h.create()).data.share.label).toHaveLength(120);
