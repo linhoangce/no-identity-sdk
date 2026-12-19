@@ -5,6 +5,7 @@ on:
     paths:
       - docs/**
       - README.md
+      - VISION.md
       - examples/demo/**
       - packages/**
       - scripts/site-demo.mjs
@@ -17,6 +18,7 @@ on:
     paths:
       - docs/**
       - README.md
+      - VISION.md
       - examples/demo/**
       - packages/**
       - scripts/site-demo.mjs
