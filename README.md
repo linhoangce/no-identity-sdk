@@ -2,11 +2,11 @@
 
 **Delegate the task, not your identity.**
 
-Should an AI agent need to know who you are to act on your behalf?
-
 If an airline needs your passport number, why should your AI agent see it?
 
-**No Identity SDK separates authorization from identity disclosure.** Giving an agent permission to act on your behalf doesn't give it access to your ID.
+No Identity SDK is an open-source TypeScript project that lets an AI agent coordinate a booking while the traveler's wallet shares identity details directly with the provider.
+
+[Our vision](VISION.md) is for providers to define their identity requirements once and use the same integration across supported AI agents and digital wallets.
 
 **When the agent fills in the form**, it receives the same personal details as the service.
 

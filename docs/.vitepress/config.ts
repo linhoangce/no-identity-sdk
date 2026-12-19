@@ -33,6 +33,7 @@ const sidebar: DefaultTheme.SidebarItem[] = [
   {
     text: "Project",
     items: [
+      { text: "Our vision", link: "/vision" },
       { text: "Roadmap", link: "/roadmap" },
       { text: "Contributing", link: `${repo}/blob/main/CONTRIBUTING.md` },
       { text: "Security", link: `${repo}/blob/main/SECURITY.md` },
@@ -85,6 +86,7 @@ export default defineConfig({
       [`${repo}/tree/main/docs/schemas`]: "JSON Schemas for the signed documents and the wire messages.",
       "/wallet-testing": "How to run the demo provider against a real wallet (the Multipaz Test App, Apple Wallet or Google Wallet), how to read a rejected wallet response, and what to report.",
       "/emulator-testing": "Verified reproduction of the full wallet flow on an Android emulator: AVD setup, Google account and lockscreen requirements, Chrome 141+, the Multipaz Test App, adb reverse and troubleshooting.",
+      "/vision": "One provider integration across supported AI agents and digital wallets: the goal, how it could work and what has been tested.",
       "/roadmap": "Known gaps: real-wallet verification, a durable store, agent linking, agent state persistence, revocation checking and an MCP tool wrapper.",
       [`${repo}/blob/main/CONTRIBUTING.md`]: "Ground rules, setup, commands and pull request requirements.",
       [`${repo}/blob/main/SECURITY.md`]: "How to report a vulnerability, and the security model.",
@@ -100,13 +102,17 @@ export default defineConfig({
   }),
   themeConfig: {
     nav: [
-      { text: "Documentation", link: "/getting-started", activeMatch: "^/(?!demo|index)[a-z]" },
+      { text: "Documentation", link: "/getting-started", activeMatch: "^/(?!demo|index|vision)[a-z]" },
+      { text: "Vision", link: "/vision" },
       { text: "Demo", link: "/demo" },
     ],
     sidebar,
     socialLinks: [{ icon: "github", link: repo }],
     search: { provider: "local" },
-    editLink: { pattern: `${repo}/edit/main/docs/:path`, text: "Edit this page on GitHub" },
+    editLink: {
+      pattern: ({ filePath }) => `https://github.com/linhoangce/no-identity-sdk/edit/main/${filePath === "vision.md" ? "VISION.md" : `docs/${filePath}`}`,
+      text: "Edit this page on GitHub",
+    },
     footer: { message: "Released under the Apache-2.0 license." },
   },
 });

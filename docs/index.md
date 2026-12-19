@@ -45,6 +45,12 @@ Ari books a flight to San Francisco in a scripted chat. Follow the green rows on
 
 <!--@include: ../README.md#flow-->
 
+## Our vision
+
+If you switch AI assistants or digital wallets, what should the airline have to change in its booking system?
+
+[One integration for multiple agents and wallets](/vision)
+
 ## Status
 
 ::: warning Early preview
