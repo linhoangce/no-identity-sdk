@@ -2,6 +2,10 @@
 
 ## How it was tested
 
+## AI tools used
+
+Which tools, and for what. Write "none" if none. See [AI-assisted contributions](https://github.com/linhoangce/no-identity-sdk/blob/main/CONTRIBUTING.md#ai-assisted-contributions).
+
 ## Checklist
 
 - [ ] One change, with tests for any change in behavior

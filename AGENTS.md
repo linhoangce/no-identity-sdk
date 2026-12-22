@@ -27,7 +27,7 @@ A change is verified when all of build, typecheck, test, example, `test:packages
 
 - Dependencies are pinned to exact versions. Add one only if it has been published for at least seven days.
 - Text files use LF line endings (`.gitattributes`).
-- Commit messages carry no `Co-Authored-By` trailer for a bot and no "Generated with" line. Commits are authored by the maintainer only.
+- Commit messages carry no `Co-Authored-By` trailer for a bot and no "Generated with" line. Commits are authored by the person who submits them, never by a bot.
 - Branches are named `feature/<short-description>`, `fix/<short-description>` or `chore/<short-description>` (documentation, CI, dependencies, releases), in lowercase words joined by hyphens. See `CONTRIBUTING.md`.
 - Use synthetic identity values only. Tests assert that no identity value reaches the agent; keep that assertion in any new flow.
 - Files in `docs/schemas` that are generated from zod schemas must not be edited by hand. Neither must `examples/demo/web/recording.json` or the generated `docs/public/demo/`.

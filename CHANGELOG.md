@@ -3,6 +3,8 @@
 ## Unreleased
 
 - `@no-identity/booking-provider` depends on hono 4.13.26, which fixes [GHSA-fchq-xxfc-3c5m](https://github.com/advisories/GHSA-fchq-xxfc-3c5m). The advisory concerns hono's AWS Lambda adapters, which the SDK does not use.
+- The package READMEs give the npm install command; they said the packages were not published.
+- `CONTRIBUTING.md` says how AI-assisted contributions are handled.
 - Breaking: `@no-identity/booking-provider` refuses a `testOnly` presentation adapter, such as the Google sandbox one, unless `environment` is `"test"`; before, only `environment: "production"` refused it, so a service that left `environment` unset accepted the shared sandbox requester. `serviceId` must equal `origin`, as the protocol documents.
 - `@no-identity/booking-provider` deletes the identity values of a transaction that can no longer book: when it turns `authorization_required`, and once its continuation has expired. Before, they stayed in the store indefinitely, even for an offer with `retention_days: 0`.
 - Breaking: `AgentClient` refuses a `serviceId` that is not an HTTPS origin, or `http://localhost` for local runs, so request proofs, continuations and share links never travel in cleartext.

@@ -64,7 +64,7 @@ The Play Store image has no Play Store sign-in until step 2 is done, so the prac
 
 ## 4. Install the Multipaz Test App and create test documents
 
-Download the APK from [multipaz.org/testapp.html](https://multipaz.org/testapp.html) and `adb install` it. Open the app, tap through to the **Document Store** screen and choose **Create Test Documents in Software Secure Area**. It creates 14 test documents; the important one for this demo is `Erika's Driving License` (doc type `org.iso.18013.5.1.mDL`).
+Download the APK from [apps.multipaz.org](https://apps.multipaz.org/) and `adb install` it. Open the app, tap through to the **Document Store** screen and choose **Create Test Documents in Software Secure Area**. It creates 14 test documents; the important one for this demo is `Erika's Driving License` (doc type `org.iso.18013.5.1.mDL`).
 
 ![Multipaz Document Store with 14 test documents](/emulator/multipaz-document-store.png)
 

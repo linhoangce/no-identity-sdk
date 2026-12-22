@@ -9,6 +9,25 @@ Thank you for helping. The project is an early preview, and the most valuable co
 - Report security problems privately, as described in [Security](SECURITY.md).
 - Contributions are accepted under the [Apache-2.0 license](LICENSE), the same license as the project. There is no contributor license agreement to sign.
 
+## Find something to work on
+
+- [Good first issues](https://github.com/linhoangce/no-identity-sdk/labels/good%20first%20issue) are small and say when they are done.
+- [Help wanted](https://github.com/linhoangce/no-identity-sdk/labels/help%20wanted) covers larger work, some of which needs a design or a specific device.
+
+Comment on an issue before you start, so two people don't do the same work.
+
+## AI-assisted contributions
+
+You may use AI tools, including coding agents, for code, tests and documentation. [`AGENTS.md`](AGENTS.md) has the commands and conventions an agent needs. The person who opens the pull request is responsible for it:
+
+- Read and understand every change before you submit it, and answer review comments yourself.
+- Run the checks below. Report only what you ran, on the platform you ran it on.
+- Name the tools you used, and what for, in the pull request. Keep bot attribution out of commit messages.
+- Check any claim about a specification, a wallet or a vendor against its source, and link the source.
+- Never give an AI tool real identity values, wallet responses, share links, credentials or private keys.
+
+Issues and pull requests that nobody has read before posting may be closed without review.
+
 ## Set up
 
 You need Node.js 22.13 or later and pnpm 9.4.0. See [Run locally](docs/getting-started.md#run-locally).
