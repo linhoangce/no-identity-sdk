@@ -206,15 +206,18 @@ These prerequisites come from the vendors' own pages, which were reachable when 
 
 **Multipaz Test App** (verified — see [Testing on an Android emulator](emulator-testing.md))
 
-- Install the APK from [multipaz.org/testapp.html](https://multipaz.org/testapp.html), then create test documents in the Software Secure Area. The documents need the document PIN `1111` plus a device lockscreen PIN or biometric at presentation time.
+- Install the APK from [apps.multipaz.org](https://apps.multipaz.org/), then create test documents in the Software Secure Area. The documents need the document PIN `1111` plus a device lockscreen PIN or biometric at presentation time.
 - A Google account must be signed into the device or Credential Manager surfaces no local providers.
 - Run the provider with the Multipaz test issuer as the trust anchor for the mDL doc type (`.demo/multipaz-testapp-iaca.pem`, written by `pnpm demo:init`) and the Annex C profile. The emulator page has the full command.
 
 **Google Wallet**
 
-- Google documents a sandbox that needs no approval to start: allowlisting for a test Google Account, a test Android device in sandbox mode, shared sandbox signing keys and a sandbox issuer certificate. See [Choose your path](https://developers.google.com/wallet/identity/verify/choose-your-path) and [Set up the sandbox](https://developers.google.com/wallet/identity/verify/sandbox).
+- **Do not use your personal phone.** Google warns that switching a device to the sandbox deletes its existing production Wallet data.
+- Google documents a sandbox that needs no relying-party registration: automated allowlisting for a test Google Account, a test Android device in sandbox mode, shared sandbox signing keys and a sandbox issuer certificate. See [Choose your path](https://developers.google.com/wallet/identity/verify/choose-your-path) and [Set up the sandbox](https://developers.google.com/wallet/identity/verify/sandbox).
+- [Creating a test ID](https://developers.google.com/wallet/identity/verify/create-test-id) takes two Android devices with NFC: one runs Google's passport simulator, the other holds the test ID and must not be rooted or a debug device.
+- The test ID is an ID pass. Request `--doc-type com.google.wallet.idcard.1` or `org.iso.23220.photoid.1`; a request for a driving licence alone does not match it.
 - Request and response formats are described in [Integrate as a Relying Party](https://developers.google.com/wallet/identity/verify/accepting-ids-from-wallet-online).
-- Unconfirmed: whether the sandbox keys Google provides can be used as `--reader-key` and `--reader-chain` without conversion, and which `--doc-type` a sandbox test ID presents.
+- The sandbox private key and certificate on Google's page work as `--reader-key` and `--reader-chain` once saved as PEM files, and the Utopia root certificate as `--trust-anchor`. `--rp-metadata` takes the decoded bytes of the relying-party metadata, not the Base64url text. The demo provider was checked to start and build a signed request with them; no Google Wallet has answered one yet.
 
 **Apple Wallet**
 

@@ -4,7 +4,11 @@ The shared contract of the No Identity booking protocol: signed offers, booking 
 
 **Early preview, synthetic data only.** The Annex C booking flow passed with the Multipaz Test App in Chrome on an Android emulator. Apple Wallet and Google Wallet remain unverified. Do not use real identities or make real bookings.
 
-This package is not published to npm yet. Use it from a clone of the [No Identity SDK](https://github.com/linhoangce/no-identity-sdk#readme) repository.
+```sh
+npm install @no-identity/protocol
+```
+
+Part of the [No Identity SDK](https://github.com/linhoangce/no-identity-sdk#readme).
 
 ```ts
 import { DEFAULT_FIELD_REGISTRY, FieldRegistry, generateSigningKey, publishOffer, verifyBookingIntent } from "@no-identity/protocol";

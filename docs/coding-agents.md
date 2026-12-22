@@ -22,7 +22,7 @@ Paste this into the `AGENTS.md` (or `CLAUDE.md`, `.cursor/rules`, or similar) of
 This project uses the No Identity SDK. Documentation for agents: https://linhoangce.github.io/no-identity-sdk/llms.txt
 
 ### Always
-- The SDK is an early preview tested with a synthetic wallet only. Use synthetic identity values; never real identities or real bookings.
+- The SDK is an early preview. Apple Wallet and Google Wallet are unverified. Use synthetic identity values; never real identities or real bookings.
 - The personal agent never receives identity values. Do not add agent-side code, prompts, tools or logs that ask for, store or forward a traveler's name, birth date or document number.
 - The packages are on npm under `@no-identity`: install `@no-identity/agent` for a personal agent, `@no-identity/booking-provider` for a booking provider.
 

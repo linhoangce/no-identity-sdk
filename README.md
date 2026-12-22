@@ -115,6 +115,7 @@ Apple Wallet and Google Wallet remain unverified.
 
 Star this repo to find it again as we test more wallets, or [follow the wallet testing roadmap](docs/roadmap.md#real-wallet-verification).
 
+- **First contribution.** Pick a [good first issue](https://github.com/linhoangce/no-identity-sdk/labels/good%20first%20issue). Each says what to change and when it is done.
 - **Wallet testing.** If you have an Android phone with Google Wallet, an iPhone with an ID in Apple Wallet, or relying-party access with either, [Testing with a real wallet](docs/wallet-testing.md) explains how to run the demo provider against it and what to report.
 - **Roadmap items.** The [roadmap](docs/roadmap.md) lists what is missing, including a durable store, an agent linking flow and an MCP tool wrapper.
 - **Everything else.** See [Contributing](CONTRIBUTING.md).
