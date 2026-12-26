@@ -16,6 +16,7 @@ const DOCUMENTS = { "org.iso.18013.5.1.mDL": "Driver's License", "org.iso.23220.
 const ELEMENTS = {
   given_name: "Given Name", family_name: "Family Name", given_name_unicode: "Given Name", family_name_unicode: "Family Name",
   birth_date: "Date of Birth", nationality: "Nationality", document_number: "Document Number",
+  age_over_18: "Age 18 or Older", age_over_21: "Age 21 or Older",
 };
 const OUTCOMES = { approved: "Approved", declined: "Declined", expired: "No longer valid" };
 /** @param {string} date */

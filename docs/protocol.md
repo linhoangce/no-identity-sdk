@@ -29,3 +29,17 @@ When the browser exposes [`DigitalCredential.userAgentAllowsProtocol()`](https:/
 | Signed OpenID4VP (`openid4vp-v1-signed`, `dc_api.jwt`) | Builds a signed browser request and verifies encrypted mdoc responses. The Google sandbox adapter is marked test-only. | Synthetic request/verifier and two-provider tests. A driving licence and a photo ID from the Multipaz library's wallet code, [without a browser or device](wallet-testing.md#multipaz-library-without-a-device). No Google Wallet sandbox or production relying-party acceptance is claimed. |
 
 The verifier is restricted to its supported algorithms and trust profile. It is not a general-purpose certificate validator and does not implement issuer revocation checking.
+
+## Age-only requests
+
+If a provider only needs to know whether a traveler is at least 18, set `required_fields: ["person.age_over_18"]`. For a threshold of 21, use `person.age_over_21` instead. To try the first offer with the [local demo](getting-started.md#try-the-demo), run `pnpm demo:web --field person.age_over_18`.
+
+Default registry version 4 maps each field to the corresponding `age_over_18` or `age_over_21` element. The SDK requests the exact threshold, not a birth date, an age in years or another threshold. Both the agent and provider must use the same registry document because the catalog pins its fingerprint.
+
+| Document type | Namespace | Mapping source |
+| --- | --- | --- |
+| mDL (`org.iso.18013.5.1.mDL`) | `org.iso.18013.5.1` | [ISO/IEC 18013-5:2021, Table 5 and 7.2.5](https://law.resource.org/pub/us/cfr/ibr/inc/iec/iec.18013-5.2021.pdf) |
+| ISO Photo ID (`org.iso.23220.photoid.1`) | `org.iso.23220.1` | [ISO/IEC TS 23220-2](https://www.iso.org/standard/91155.html) and [Google's ISO Photo ID attribute list](https://developers.google.com/wallet/identity/verify/supported-credential-attributes) |
+| Google ID pass (`com.google.wallet.idcard.1`) | `org.iso.18013.5.1` | [Google's ID pass attribute list](https://developers.google.com/wallet/identity/verify/supported-credential-attributes) |
+
+**A verified answer is not an eligibility decision.** The provider receives the string `"true"` or `"false"` in `reservation.passenger`. For an age-restricted booking, check `reservation.passenger["person.age_over_18"] === "true"` before reserving. Both strings are truthy in JavaScript. The agent receives the field ID and label, not the answer.

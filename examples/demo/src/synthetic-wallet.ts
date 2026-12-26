@@ -54,7 +54,8 @@ export function describeWalletRequest(request: WalletRequest) {
 export async function answerWalletRequest(request: WalletRequest, origin: string) {
   const wallet = await fixtureWallet(await loadCa("reader-ca"), await loadCa("issuer-ca"));
   return wallet({ protocol: "org-iso-mdoc", data: request.data }, origin, {
-    values: WALLET_VALUES, validUntil: new Date(Date.now() + 365 * 24 * 3600 * 1000),
+    values: { ...WALLET_VALUES, age_over_18: true, age_over_21: true },
+    validUntil: new Date(Date.now() + 365 * 24 * 3600 * 1000),
   });
 }
 
