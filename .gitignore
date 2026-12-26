@@ -10,3 +10,10 @@ coverage/
 *.p12
 docs/.vitepress/cache/
 docs/public/demo/
+
+# Local essay draft and its artwork
+/docs/authority-not-identity.md
+/docs/public/demo-final-frame.jpg
+/docs/public/iata-2026-survey.svg
+/docs/public/two-approvals.svg
+/docs/public/where-the-copies-go.svg
