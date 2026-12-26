@@ -178,4 +178,8 @@ serve({ fetch: app.fetch, port: provider.port, hostname: "localhost" }, () => {
   console.log(`Provider listening on ${provider.origin} (local port ${provider.port}, profile ${provider.profile}, protocol ${provider.protocol}).`);
   console.log(`Offer "${provider.offer.offer.title}" requires ${provider.fields.join(", ")} from ${provider.docTypes.join(" or ")}.`);
   console.log(`Playground: ${provider.origin}/#token=${token}`);
+}).once("error", (error: NodeJS.ErrnoException) => {
+  if (error.code !== "EADDRINUSE") throw error;
+  const port = provider.port === 8788 ? 8789 : 8788;
+  fail(`Port ${provider.port} is already in use. Stop the other server or try "pnpm demo:web --port ${port} --origin http://localhost:${port}".`);
 });

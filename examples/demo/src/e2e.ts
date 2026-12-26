@@ -76,6 +76,13 @@ try {
   const webOrigin = `http://localhost:${await freePort()}`;
   const web = start("web", ["--origin", webOrigin, "--interval", "0.3"]);
   const [, link] = await seen("web", web, /^Playground: (\S+)$/m);
+  const busyPort = new URL(webOrigin).port;
+  const duplicate = start("web", ["--port", busyPort]);
+  await seen("second web demo", duplicate, /is already in use/);
+  assert.equal(await duplicate.exit, 1);
+  assert.ok(duplicate.output.includes(`Port ${busyPort} is already in use`));
+  assert.match(duplicate.output, /pnpm demo:web --port (\d+) --origin http:\/\/localhost:\1"/);
+  assert.doesNotMatch(duplicate.output, /EADDRINUSE|\n\s+at /);
   const token = new URL(link!).hash.slice("#token=".length);
   const agentFacing: string[] = [], trace: { seq: number; from: string; to: string; carries: string }[] = [];
   async function api(path: string, body?: unknown): Promise<any> {
