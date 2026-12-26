@@ -104,6 +104,7 @@ Apple Wallet and Google Wallet remain unverified.
 | Area | State |
 | --- | --- |
 | Agent and provider flow: signed offers, booking intents, request proofs, replay protection, [bounded polling](docs/agent-quickstart.md#wait-for-completion), idempotent completion | Tested with synthetic data, in process and over real HTTP. |
+| [Age-only requests](docs/protocol.md#age-only-requests) (18 or older, 21 or older) | Tested with synthetic mDL, ISO Photo ID and Google ID pass credentials. No birth date required. |
 | ISO 18013-7 Annex C requests and responses (`org-iso-mdoc`) | Verified end to end with the Multipaz Test App on an Android emulator ([reproduction recipe](docs/emulator-testing.md)), and tested against the wallet code of the Multipaz library without a browser or device. Not verified with Apple Wallet or Safari. |
 | Signed OpenID4VP requests and responses (`openid4vp-v1-signed`) | Tested against a synthetic wallet, and against the wallet code of the Multipaz library without a browser or device. Not verified with Google Wallet, in its sandbox or in production. |
 | Share page | Same-device flow verified in Chrome 159 on Android. [Browser protocol filtering](docs/protocol.md#presentation-profiles) tested with simulated browser APIs only. Not verified in Safari or cross-device. |

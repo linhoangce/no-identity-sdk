@@ -120,6 +120,39 @@ describe("[SYN] OpenID4VP service adapter", () => {
     expect(h.config.store.transaction(t => t.identities.get(created.txn_id))).toEqual(h.bookings[0]!.passenger);
   });
 
+  it.each([
+    [MDL, "age_over_18", true],
+    [PHOTO_ID, "age_over_21", true],
+    [ID_PASS, "age_over_18", false],
+  ] as const)("books with only an age answer from %s (%s)", async (docType, element, answer) => {
+    const field = `person.${element}`;
+    const h = await setup({ mixed: true, docTypes: [MDL, PHOTO_ID, ID_PASS], fields: [field] });
+    const created = await h.create(), view = await h.page(created.url);
+    expect(decodeJwt(view.jar).dcql_query).toMatchObject({
+      credentials: [MDL, PHOTO_ID, ID_PASS].map(type => ({
+        meta: { doctype_value: type },
+        claims: [{ path: [type === PHOTO_ID ? "org.iso.23220.1" : "org.iso.18013.5.1", element] }],
+      })),
+    });
+    const values = { [element]: answer };
+    const submission = docType === MDL
+      ? await h.apple(view.requests[1] as unknown as AppleWalletRequest["digital"], h.origin, { docType, values })
+      : await h.answer(view.jar, { selectDocType: docType, holds: [element], values });
+    expect((await h.submit(created.url, submission)).status).toBe(200);
+    expect((await h.client.advance(created.txn_id)).state).toBe("completed");
+    // The fixture records the answer, not an eligibility decision. Even false must survive as "false".
+    expect(h.bookings).toHaveLength(1);
+    expect(h.bookings[0]!.passenger).toEqual({ [field]: String(answer) });
+    expect([...h.received, ...h.logs].join("\n")).not.toMatch(/birth_date|:\s*"?(true|false)"?[,}]/);
+  });
+
+  it("rejects an exact age in place of the requested threshold answer", async () => {
+    const h = await setup({ fields: ["person.age_over_21"] });
+    const created = await h.create(), view = await h.page(created.url);
+    const reply = await h.answer(view.jar, { values: { age_over_21: 24 } });
+    await h.rejected(created.url, reply, created.txn_id, "value_format:person.age_over_21");
+  });
+
   // The default registry asks an OpenID4VP wallet for the plain photo ID names only; with every name
   // allowed for OpenID4VP, the request carries claim_sets and the wallet answers the first set it can satisfy.
   it.each([

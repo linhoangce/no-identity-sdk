@@ -27,11 +27,13 @@ const idPass = (element: string) => ({ [GOOGLE_ID_PASS]: [{ namespace: "org.iso.
 
 export const DEFAULT_FIELD_REGISTRY: RegistryDocument = {
   registry: "no-identity/0.2-fields",
-  version: 3,
+  version: 4,
   fields: [
     { id: "person.given_name", label: "given name", format: "\\p{L}[\\p{L}\\p{M} '\\-.]{0,99}", elements: { ...mdl("given_name"), ...photo({ element: "given_name_unicode", protocols: ANNEX_C_ONLY }, "given_name"), ...idPass("given_name") } },
     { id: "person.family_name", label: "family name", format: "\\p{L}[\\p{L}\\p{M} '\\-.]{0,99}", elements: { ...mdl("family_name"), ...photo({ element: "family_name_unicode", protocols: ANNEX_C_ONLY }, "family_name"), ...idPass("family_name") } },
     { id: "person.birth_date", label: "date of birth", format: "\\d{4}-\\d{2}-\\d{2}", elements: { ...mdl("birth_date"), ...photo("birth_date", { element: "birth_date", path: ["birth_date"] }), ...idPass("birth_date") } },
+    { id: "person.age_over_18", label: "whether you are at least 18", format: "true|false", elements: { ...mdl("age_over_18"), ...photo("age_over_18"), ...idPass("age_over_18") } },
+    { id: "person.age_over_21", label: "whether you are at least 21", format: "true|false", elements: { ...mdl("age_over_21"), ...photo("age_over_21"), ...idPass("age_over_21") } },
     { id: "person.nationality", label: "nationality", format: "[A-Z]{2}", elements: { ...mdl("nationality"), ...photo("nationality"), ...idPass("nationality") } },
     { id: "document.passport_number", label: "passport number", format: "[A-Z0-9]{6,12}", elements: photo("document_number") },
     { id: "document.driving_licence_number", label: "driving licence number", format: "[A-Z0-9-]{4,20}", elements: mdl("document_number") },

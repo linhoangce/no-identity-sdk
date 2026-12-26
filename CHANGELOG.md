@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Default field registry version 4 adds `person.age_over_18` and `person.age_over_21` for mDL, ISO Photo ID and Google ID pass. Update the pinned registry on both the agent and provider. These fields request a threshold answer, not the traveler's birth date.
 - `@no-identity/agent` adds `AgentClient.waitForCompletion` to poll a transaction with a timeout and optional `AbortSignal`. The demo CLI uses it for the wallet step.
 - `@no-identity/booking-provider` depends on hono 4.13.26, which fixes [GHSA-fchq-xxfc-3c5m](https://github.com/advisories/GHSA-fchq-xxfc-3c5m). The advisory concerns hono's AWS Lambda adapters, which the SDK does not use.
 - The package READMEs give the npm install command; they said the packages were not published.
