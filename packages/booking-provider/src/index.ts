@@ -232,7 +232,11 @@ document.getElementById('continue').addEventListener('click', async () => {
  const button = document.getElementById('continue'); button.disabled = true;
  try {
   if (!navigator.credentials?.get || !window.DigitalCredential) { document.getElementById('result').textContent = 'Not available in this browser.'; return; }
-  const requests = JSON.parse(document.getElementById('wallet-request').textContent);
+  const offered = JSON.parse(document.getElementById('wallet-request').textContent);
+  const requests = typeof window.DigitalCredential.userAgentAllowsProtocol === 'function'
+    ? offered.filter(request => window.DigitalCredential.userAgentAllowsProtocol(request.protocol))
+    : offered;
+  if (!requests.length) { document.getElementById('result').textContent = 'Not available in this browser.'; return; }
   const result = await navigator.credentials.get({mediation:"required", digital:{requests}});
   const response = await fetch(location.pathname + '/response', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({protocol:result.protocol, data:result.data})});
   document.getElementById('result').textContent = response.ok ? 'Identity accepted. Return to your agent.' : 'Unable to accept identity.';
