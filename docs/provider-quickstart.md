@@ -1,10 +1,22 @@
 # Booking provider quickstart
 
-Your service uses `@no-identity/booking-provider`, published on npm. To run the complete example below, create a project, install the five packages it imports and save [packed-booking.mjs](https://github.com/linhoangce/no-identity-sdk/blob/main/docs/examples/packed-booking.mjs) into it as `booking.mjs`:
+Your service uses `@no-identity/booking-provider`. The [walkthrough](https://github.com/linhoangce/no-identity-sdk/blob/main/docs/examples/packed-booking.mjs) installs all five packages so you can try two providers and their agent in one process, without a wallet or a running server.
+
+Use Node.js 22.13 or later, npm and curl. Start outside the SDK repository. In Windows PowerShell, use `curl.exe` instead of `curl`.
 
 ```sh
+mkdir provider-example
+cd provider-example
+npm init -y
 npm install @no-identity/booking-provider @no-identity/agent @no-identity/mdoc-request @no-identity/mdoc-verifier @no-identity/protocol
+curl -fsSL https://raw.githubusercontent.com/linhoangce/no-identity-sdk/main/docs/examples/packed-booking.mjs -o booking.mjs
 node booking.mjs
+```
+
+You'll see offers from Example Rail and Example Lodge, followed by:
+
+```text
+Packed SDK walkthrough: two bookings completed, one reservation each, no identity values reached the agent.
 ```
 
 For a provider on a real HTTP listener, see the [demo provider](https://github.com/linhoangce/no-identity-sdk/blob/main/examples/demo/src/provider.ts) and [Try the demo](getting-started.md#try-the-demo).

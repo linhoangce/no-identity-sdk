@@ -77,7 +77,7 @@ export default defineConfig({
   buildEnd: config => writeLlms(config, {
     site, sidebar, title: "No Identity SDK", summary: description,
     descriptions: {
-      "/getting-started": "Prerequisites, the checks a change must pass, the web demo, the three-terminal demo and the packed consumer.",
+      "/getting-started": "Run the web demo in four commands, try the three-terminal demo, check a change and run the packed consumer.",
       "/demo": "What the web demo shows, what is real and what is simulated, and why the traveler opens the provider's page before the wallet.",
       "/agent-quickstart": "Build a personal agent with `AgentClient`: pin the provider's keys, show and approve the offer, authorize, send the wallet link and follow the booking to completion.",
       "/provider-quickstart": "Build a booking provider with `createBookingService`: offers, configuration, the share page, the reservation sink and what real data requires.",
