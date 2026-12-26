@@ -14,6 +14,24 @@ The [complete example](https://github.com/linhoangce/no-identity-sdk/blob/main/d
 1. Link the agent to a provider's HTTPS origin. Pin its offer-signing public keys and registry document from an authenticated source. Share the agent's public key with the provider through the same approved relationship. Keep the signing keys out of the chat or tool transcripts.
 2. Call `listOffers()` and display the exact verified offer with `describeOffer(offer.view)`. Ask the traveler to approve its terms, price and requested fields.
 3. After approval, call `authorizeAndCreate(offer, { passengerRef })`. Use an opaque passenger reference, not a name or ID. Send the service-owned URL from `shareButton(status)` as a **Verify with Wallet** link in chat. Opening the link is not wallet consent.
-4. Keep the same client and call `advance(txnId)` on a bounded schedule. Return the locator only once the transaction is `completed`. Stop polling if the state is `authorization_required` or `expired`. If the SDK throws an `AgentClientError` with service code `offer_changed` or `offer_expired`, also stop. In either case, fetch the current offer and ask the traveler again; never silently reauthorize.
+4. Keep the same client and [wait for completion](#wait-for-completion). Return the locator only once the transaction is `completed`. If the state is `authorization_required` or `expired`, or an `AgentClientError` has code `offer_changed` or `offer_expired`, fetch the current offer and ask the traveler again. Never silently reauthorize.
 
 The example simulates approval; your application must prompt the traveler before authorizing. Use one client instance per linked service. This preview keeps in-flight agent state in memory: it does not recover continuation or retry state after agent restart. Do not log share URLs, proofs, or continuations.
+
+## Wait for completion
+
+In the repository version of `@no-identity/agent`, call `waitForCompletion` after handing the traveler the share link:
+
+```ts
+const { state, locator } = await agent.waitForCompletion(status.txn_id, {
+  timeoutSeconds: 300,
+  intervalSeconds: 2,
+});
+if (state === "completed" && locator) console.log(`Booking confirmed: ${locator}`);
+```
+
+The client calls `advance` immediately, then waits `intervalSeconds` between attempts. It returns on `completed`, `authorization_required`, `expired`, `declined`, `cancelled` or `failed`. Only a completed result can include a locator. Both durations must be positive and fit a Node timer; fractional seconds are supported.
+
+The timeout covers requests as well as the intervals between them. It rejects with `AgentClientError` code `timeout`. To stop waiting early, pass an optional `signal` from an `AbortController`; the promise rejects with the signal's reason. Other errors from `advance` propagate without automatic retries.
+
+**Stopping the wait does not cancel the booking.** A completion request may already have reached the provider. Check `agent.status(status.txn_id)` or resume waiting on the same client and transaction instead of creating a second booking. Use `advance(txnId)` directly if you need to control each poll or are using `0.2.0-preview.0`.

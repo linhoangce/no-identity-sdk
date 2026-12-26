@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `@no-identity/agent` adds `AgentClient.waitForCompletion` to poll a transaction with a timeout and optional `AbortSignal`. The demo CLI uses it for the wallet step.
 - `@no-identity/booking-provider` depends on hono 4.13.26, which fixes [GHSA-fchq-xxfc-3c5m](https://github.com/advisories/GHSA-fchq-xxfc-3c5m). The advisory concerns hono's AWS Lambda adapters, which the SDK does not use.
 - The package READMEs give the npm install command; they said the packages were not published.
 - `CONTRIBUTING.md` says how AI-assisted contributions are handled.
