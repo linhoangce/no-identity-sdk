@@ -21,6 +21,8 @@ See the [signed-document schemas](https://github.com/linhoangce/no-identity-sdk/
 
 ## Presentation profiles
 
+When the browser exposes [`DigitalCredential.userAgentAllowsProtocol()`](https://www.w3.org/TR/digital-credentials/#dom-digitalcredential-useragentallowsprotocol), the share page passes only allowed requests to `navigator.credentials.get`, in provider order. If none are allowed, the page shows "Not available in this browser." without opening the wallet. Browsers without this method receive all configured requests.
+
 | Profile | SDK behavior | Verified here |
 | --- | --- | --- |
 | Annex C (`org-iso-mdoc`) | Builds the browser request, decrypts the HPKE response and verifies constrained mdoc presentations. | Synthetic request/verifier and two-provider tests. A driving licence and a photo ID from the Multipaz library's wallet code, [without a browser or device](wallet-testing.md#multipaz-library-without-a-device). Apple Wallet, Safari and Apple Business Connect are not certified. |

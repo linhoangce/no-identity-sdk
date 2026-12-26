@@ -1,7 +1,7 @@
 import { runInNewContext } from "node:vm";
 import { decodeJwt } from "jose";
 import { Tag } from "cbor-x";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { DEFAULT_FIELD_REGISTRY, FieldRegistry, MDL, PHOTO_ID, publishOffer, generateSigningKey, type Clock } from "@no-identity/protocol";
 import { AgentClient, shareButton } from "@no-identity/agent";
 import { webCryptoReaderAuthSigner, type AppleWalletRequest, type RequestSigner } from "@no-identity/mdoc-request";
@@ -223,32 +223,61 @@ describe("[SYN] OpenID4VP service adapter", () => {
 });
 
 describe("[SYN] share-page script failure handling (no real browser)", () => {
-  it.each(["no credentials", "no get", "no DigitalCredential", "NotSupportedError", "AbortError", "success"])("%s posts only on success", async reason => {
-    const h = await setup(), created = await h.create(), view = await h.page(created.url);
+  async function clickSharePage(view: { markup: string; requests: unknown[] }, url: string, navigator: object, window: object) {
     const script = [...view.markup.matchAll(/<script nonce="[^"]+">([\s\S]*?)<\/script>/g)][0]![1]!;
-    let click!: () => Promise<void>, gets = 0, posts = 0;
+    let click!: () => Promise<void>;
+    const posts: unknown[] = [];
     const elements = {
       continue: { disabled: false, addEventListener: (_: string, handler: typeof click) => { click = handler; } },
       result: { textContent: "" }, "wallet-request": { textContent: JSON.stringify(view.requests) },
     };
-    const data = await h.answer(view.jar);
-    const get = async () => {
-      gets++;
-      if (reason !== "success") throw { name: reason };
-      return data;
-    };
     runInNewContext(script, {
       document: { getElementById: (id: keyof typeof elements) => elements[id] },
-      navigator: reason === "no credentials" ? {} : { credentials: reason === "no get" ? {} : { get } },
-      window: reason === "no DigitalCredential" ? {} : { DigitalCredential: class {} },
-      location: { pathname: new URL(created.url).pathname },
-      fetch: async (_: string, init: { body: string }) => { posts++; expect(JSON.parse(init.body)).toEqual(data); return { ok: true }; },
+      navigator, window,
+      location: { pathname: new URL(url).pathname },
+      fetch: async (_: string, init: { body: string }) => { posts.push(JSON.parse(init.body)); return { ok: true }; },
     });
     await click();
     expect(elements.continue.disabled).toBe(false);
-    expect(posts).toBe(reason === "success" ? 1 : 0);
-    expect(gets).toBe(reason.startsWith("no ") ? 0 : 1);
-    expect(elements.result.textContent).toBe(reason === "success" ? "Identity accepted. Return to your agent." : reason === "AbortError" ? "Unable to accept identity." : "Not available in this browser.");
+    return { message: elements.result.textContent, posts };
+  }
+
+  it.each(["no credentials", "no get", "no DigitalCredential", "NotSupportedError", "AbortError", "success"])("%s posts only on success", async reason => {
+    const h = await setup(), created = await h.create(), view = await h.page(created.url);
+    const data = await h.answer(view.jar);
+    const get = vi.fn(async () => {
+      if (reason !== "success") throw { name: reason };
+      return data;
+    });
+    const navigator = reason === "no credentials" ? {} : { credentials: reason === "no get" ? {} : { get } };
+    const window = reason === "no DigitalCredential" ? {} : { DigitalCredential: class {} };
+    const { message, posts } = await clickSharePage(view, created.url, navigator, window);
+    expect(posts).toEqual(reason === "success" ? [data] : []);
+    expect(get).toHaveBeenCalledTimes(reason.startsWith("no ") ? 0 : 1);
+    expect(message).toBe(reason === "success" ? "Identity accepted. Return to your agent." : reason === "AbortError" ? "Unable to accept identity." : "Not available in this browser.");
     expect(h.bookings).toEqual([]);
+  });
+
+  it.each([
+    { name: "method missing", allowed: undefined, expected: [0, 1] },
+    { name: "all allowed", allowed: [protocol, "org-iso-mdoc"], expected: [0, 1] },
+    { name: "only Annex C allowed", allowed: ["org-iso-mdoc"], expected: [1] },
+    { name: "none allowed", allowed: [], expected: [] },
+  ])("filters mixed wallet requests: $name", async ({ allowed, expected }) => {
+    const h = await setup({ mixed: true }), created = await h.create(), view = await h.page(created.url);
+    const DigitalCredential = allowed ? { userAgentAllowsProtocol: (id: string) => allowed.includes(id) } : {};
+    const requests = expected.map(i => view.requests[i]!);
+    const reply = { protocol: requests[0]?.protocol, data: { response: "synthetic" } };
+    const get = vi.fn(async () => reply);
+    const { message, posts } = await clickSharePage(view, created.url, { credentials: { get } }, { DigitalCredential });
+    if (!requests.length) {
+      expect(get).not.toHaveBeenCalled();
+      expect(posts).toEqual([]);
+      expect(message).toBe("Not available in this browser.");
+    } else {
+      expect(get).toHaveBeenCalledExactlyOnceWith({ mediation: "required", digital: { requests } });
+      expect(posts).toEqual([reply]);
+      expect(message).toBe("Identity accepted. Return to your agent.");
+    }
   });
 });
