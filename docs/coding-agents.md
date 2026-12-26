@@ -31,7 +31,7 @@ This project uses the No Identity SDK. Documentation for agents: https://linhoan
 - Show the offer with `describeOffer(offer.view)` and get the traveler's explicit approval of that exact offer before calling `authorizeAndCreate(offer, { passengerRef })`. Never authorize on the traveler's behalf.
 - Use an opaque `passengerRef`, never a name or an ID number.
 - Send the URL from `shareButton(status)` to the traveler as a link. Opening it is not consent; the wallet asks separately.
-- Call `advance(txnId)` on a bounded schedule with the same client. Report the locator only when the state is `completed`.
+- With the same client, use `waitForCompletion(txnId, { timeoutSeconds, intervalSeconds })` when available, or call `advance(txnId)` on a bounded schedule. Report the locator only when the state is `completed`. A timeout does not cancel a booking; check the same transaction before retrying.
 - If the state is `authorization_required` or `expired`, or an `AgentClientError` has the code `offer_changed` or `offer_expired`, stop, fetch the current offer and ask the traveler again. Never reauthorize silently.
 - Do not log share URLs, request proofs or continuations. In-flight state is kept in memory and does not survive a restart.
 

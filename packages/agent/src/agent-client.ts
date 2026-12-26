@@ -21,7 +21,7 @@ export const MAX_RESPONSE_BYTES = 64 * 1024;
 // A full 200-entry catalog can carry over 3 MiB of signed offers.
 const MAX_CATALOG_RESPONSE_BYTES = 4 * 1024 * 1024;
 
-export type AgentClientErrorCode = "origin_not_allowed" | "network_error" | "unexpected_response" | "protocol_violation" | "registry_mismatch" | "unknown_transaction" | "not_ready" | ServiceErrorCode;
+export type AgentClientErrorCode = "origin_not_allowed" | "network_error" | "unexpected_response" | "protocol_violation" | "registry_mismatch" | "unknown_transaction" | "not_ready" | "timeout" | ServiceErrorCode;
 
 export class AgentClientError extends Error {
   constructor(readonly code: AgentClientErrorCode, readonly status?: number) {
@@ -40,6 +40,12 @@ export interface ClientOptions {
   agentKey: SigningKey;
   clock: Clock;
   fetchImpl?: typeof fetch;
+}
+
+export interface WaitForCompletionOptions {
+  timeoutSeconds: number;
+  intervalSeconds: number;
+  signal?: AbortSignal;
 }
 
 interface Booking {
@@ -99,9 +105,9 @@ export class AgentClient {
   }
 
   /** GET /no-identity/v1/transactions/{id}, checked against the offer the user authorized. */
-  async status(txnId: string): Promise<TransactionStatus> {
+  async status(txnId: string, signal?: AbortSignal): Promise<TransactionStatus> {
     const b = this.booking(txnId);
-    const status = this.checkStatus(this.parse(TransactionStatus, await this.send("GET", `/no-identity/v1/transactions/${txnId}`), [200]), b.offer);
+    const status = this.checkStatus(this.parse(TransactionStatus, await this.send("GET", `/no-identity/v1/transactions/${txnId}`, undefined, signal), [200]), b.offer);
     if (status.txn_id !== txnId) throw new AgentClientError("protocol_violation");
     if (status.continuation) b.continuation = status.continuation;
     return status;
@@ -112,10 +118,10 @@ export class AgentClient {
    * user already gave. Repeats with the same idempotency key, so retrying after a lost reply is safe.
    * `offer_changed` means the offer changed after the user approved it: show the new offer and ask again.
    */
-  async complete(txnId: string): Promise<z.infer<typeof CompleteResponse> | z.infer<typeof CompletePending>> {
+  async complete(txnId: string, signal?: AbortSignal): Promise<z.infer<typeof CompleteResponse> | z.infer<typeof CompletePending>> {
     const b = this.booking(txnId);
     if (!b.continuation) throw new AgentClientError("not_ready");
-    const res = await this.send("POST", `/no-identity/v1/transactions/${txnId}/complete`, CompleteRequest.parse({ continuation: b.continuation, idempotency_key: b.idempotencyKey }));
+    const res = await this.send("POST", `/no-identity/v1/transactions/${txnId}/complete`, CompleteRequest.parse({ continuation: b.continuation, idempotency_key: b.idempotencyKey }), signal);
     if (res.status === 202) {
       const p = this.parse(CompletePending, res, [202]);
       if (p.txn_id !== txnId) throw new AgentClientError("protocol_violation");
@@ -127,13 +133,56 @@ export class AgentClient {
   }
 
   /** One step of the agent's loop: reads status and completes when ready, or retries an uncertain completion. */
-  async advance(txnId: string): Promise<{ state: AgentState; locator?: string; share?: TransactionStatus["share"] }> {
-    const s = await this.status(txnId);
+  async advance(txnId: string, signal?: AbortSignal): Promise<{ state: AgentState; locator?: string; share?: TransactionStatus["share"] }> {
+    const s = await this.status(txnId, signal);
+    signal?.throwIfAborted();
     if (s.state === "identity_accepted" || ((s.state === "completing" || s.state === "outcome_unknown") && this.booking(txnId).continuation)) {
-      const r = await this.complete(txnId);
+      const r = await this.complete(txnId, signal);
       return r.state === "completed" ? { state: "completed", locator: r.locator } : { state: r.state };
     }
     return { state: s.state, ...(s.locator ? { locator: s.locator } : {}), ...(s.share ? { share: s.share } : {}) };
+  }
+
+  /**
+   * Advance immediately, then poll until completion or a state requiring the agent to stop.
+   * A timeout rejects with AgentClientError("timeout"). Aborting stops the wait, not the booking.
+   */
+  async waitForCompletion(txnId: string, options: WaitForCompletionOptions): Promise<{ state: AgentState; locator?: string }> {
+    const timeout = timerMs(options.timeoutSeconds, "timeoutSeconds");
+    const interval = timerMs(options.intervalSeconds, "intervalSeconds");
+    const deadline = this.opts.clock.nowMs() + timeout;
+    const controller = new AbortController();
+    const signal = options.signal ? AbortSignal.any([options.signal, controller.signal]) : controller.signal;
+    signal.throwIfAborted();
+    let nextPoll: NodeJS.Timeout | undefined;
+    const poll = async () => {
+      while (this.opts.clock.nowMs() < deadline) {
+        signal.throwIfAborted();
+        const { state, locator } = await this.advance(txnId, signal);
+        signal.throwIfAborted();
+        if (state === "completed") return locator ? { state, locator } : { state };
+        if (["authorization_required", "expired", "declined", "cancelled", "failed"].includes(state)) return { state };
+        const remaining = deadline - this.opts.clock.nowMs();
+        if (remaining <= 0) break;
+        await new Promise<void>(resolve => { nextPoll = setTimeout(resolve, Math.min(interval, remaining)); });
+      }
+      throw new AgentClientError("timeout");
+    };
+
+    // Bound the wait even if a custom fetch ignores its signal. A late status must not start a completion.
+    const timer = setTimeout(() => controller.abort(new AgentClientError("timeout")), timeout);
+    let onAbort!: () => void;
+    const interrupted = new Promise<never>((_, reject) => {
+      onAbort = () => reject(signal.reason);
+      signal.addEventListener("abort", onAbort, { once: true });
+    });
+    try {
+      return await Promise.race([poll(), interrupted]);
+    } finally {
+      signal.removeEventListener("abort", onAbort);
+      clearTimeout(timer);
+      clearTimeout(nextPoll);
+    }
   }
 
   private booking(txnId: string): Booking {
@@ -169,7 +218,7 @@ export class AgentClient {
     return parsed.data;
   }
 
-  private async send(method: "GET" | "POST", path: string, body?: unknown): Promise<{ status: number; json: unknown }> {
+  private async send(method: "GET" | "POST", path: string, body?: unknown, signal?: AbortSignal): Promise<{ status: number; json: unknown }> {
     const url = `${this.origin}${path}`;
     const u = new URL(url);
     if (u.origin !== this.origin || u.search || u.hash) throw new AgentClientError("origin_not_allowed");
@@ -178,9 +227,11 @@ export class AgentClient {
     const headers: Record<string, string> = { [AGENT_PROOF_HEADER]: proof, accept: "application/json" };
     if (method === "POST") headers["content-type"] = "application/json";
     let res: Response;
+    signal?.throwIfAborted();
     try {
-      res = await (this.opts.fetchImpl ?? fetch)(url, { method, headers, body: method === "POST" ? text : undefined, redirect: "manual" });
+      res = await (this.opts.fetchImpl ?? fetch)(url, { method, headers, body: method === "POST" ? text : undefined, redirect: "manual", signal });
     } catch {
+      signal?.throwIfAborted();
       throw new AgentClientError("network_error");
     }
     if (!/^application\/json\b/i.test(res.headers.get("content-type") ?? "")) {
@@ -191,6 +242,7 @@ export class AgentClient {
     try {
       raw = await readCapped(res, path === "/no-identity/v1/offers" && res.status === 200 ? MAX_CATALOG_RESPONSE_BYTES : MAX_RESPONSE_BYTES);
     } catch {
+      signal?.throwIfAborted();
       throw new AgentClientError("network_error");
     }
     if (raw === null) throw new AgentClientError("unexpected_response", res.status);
@@ -200,6 +252,13 @@ export class AgentClient {
       throw new AgentClientError("unexpected_response", res.status);
     }
   }
+}
+
+function timerMs(seconds: number, name: string): number {
+  // Node turns an overflowing delay into a 1 ms timer.
+  const ms = Math.ceil(seconds * 1000);
+  if (!Number.isFinite(seconds) || ms < 1 || ms > 2_147_483_647) throw new RangeError(`${name} must be positive and fit a Node timer`);
+  return ms;
 }
 
 /** The chat text for an offer the user is asked to approve: terms and field labels, no values. */

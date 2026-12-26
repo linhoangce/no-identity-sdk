@@ -2,7 +2,7 @@
 // chat-started flow from a signed catalog offer through status and authorized completion, with
 // every byte the agent receives scanned for the synthetic identity values.
 
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { generateSigningKey } from "@no-identity/protocol";
 import { AgentClientError, DEFAULT_FIELD_REGISTRY, AgentClient, describeOffer, shareButton } from "../src/agent.ts";
 import { clock as newClock } from "./helpers.ts";
@@ -43,6 +43,107 @@ async function code(p: Promise<unknown>): Promise<string> {
 }
 
 describe("no-identity/0.2 personal-agent client", () => {
+  describe("waitForCompletion", () => {
+    const options = { timeoutSeconds: 5, intervalSeconds: 2 };
+    beforeEach(() => { vi.useFakeTimers(); });
+    afterEach(() => { vi.useRealTimers(); });
+
+    it("polls after the wallet step and returns only the completed state and locator", async () => {
+      const { svc, client, received } = await setup();
+      const created = await client.authorizeAndCreate((await client.listOffers()).offers[0]!, { passengerRef: "P1" });
+      const advance = vi.spyOn(client, "advance");
+      const waiting = client.waitForCompletion(created.txn_id, { ...options, intervalSeconds: 0.5 });
+      expect(await advance.mock.results[0]!.value).toMatchObject({ state: "awaiting_approval" });
+      svc.acceptIdentity(created.txn_id, IDENTITY);
+      await vi.advanceTimersByTimeAsync(499);
+      expect(advance).toHaveBeenCalledTimes(1);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(advance).toHaveBeenCalledTimes(2);
+      const result = await waiting;
+      expect(result).toEqual({ state: "completed", locator: expect.stringMatching(/^[A-Z0-9]{6}$/) });
+      expect(svc.bookings).toHaveLength(1);
+      expectNoIdentity(received, created, result);
+      expect(vi.getTimerCount()).toBe(0);
+    });
+
+    it.each(["authorization_required", "expired", "declined", "cancelled", "failed"] as const)("stops immediately on %s", async state => {
+      const { client } = await setup();
+      const advance = vi.spyOn(client, "advance").mockResolvedValue({ state });
+      expect(await client.waitForCompletion("txn_test", options)).toEqual({ state });
+      expect(advance).toHaveBeenCalledTimes(1);
+      expect(vi.getTimerCount()).toBe(0);
+    });
+
+    it("times out between polls without starting another attempt or reporting a cancellation", async () => {
+      const { client } = await setup();
+      const advance = vi.spyOn(client, "advance").mockResolvedValueOnce({ state: "completing" }).mockResolvedValue({ state: "outcome_unknown" });
+      const waiting = code(client.waitForCompletion("txn_test", options));
+      await vi.advanceTimersByTimeAsync(5000);
+      expect(await waiting).toBe("timeout");
+      expect(advance).toHaveBeenCalledTimes(3);
+      expect(vi.getTimerCount()).toBe(0);
+    });
+
+    it("counts time spent in advance against the client's deadline", async () => {
+      const { client, clock } = await setup();
+      vi.spyOn(client, "advance").mockImplementation(async () => {
+        clock.advanceSeconds(options.timeoutSeconds);
+        return { state: "awaiting_approval" };
+      });
+      expect(await code(client.waitForCompletion("txn_test", options))).toBe("timeout");
+      expect(vi.getTimerCount()).toBe(0);
+    });
+
+    it("times out a stalled status request and never completes from its late reply", async () => {
+      const { svc, client, received } = await setup();
+      const created = await client.authorizeAndCreate((await client.listOffers()).offers[0]!, { passengerRef: "P1" });
+      svc.acceptIdentity(created.txn_id, IDENTITY);
+      const fetch = svc.fetchImpl;
+      let release!: () => void;
+      const stalled = new Promise<void>(resolve => { release = resolve; });
+      const started = new Promise<AbortSignal>(resolve => {
+        vi.spyOn(svc, "fetchImpl").mockImplementationOnce(async (input, init) => {
+          resolve(init!.signal!);
+          await stalled;
+          return fetch(input, init);
+        });
+      });
+      const advance = vi.spyOn(client, "advance");
+      const waiting = code(client.waitForCompletion(created.txn_id, options));
+      const signal = await started;
+      await vi.advanceTimersByTimeAsync(5000);
+      expect(await waiting).toBe("timeout");
+      expect(signal.aborted).toBe(true);
+      release();
+      expect(await code(advance.mock.results[0]!.value)).toBe("timeout");
+      expect(svc.bookings).toEqual([]);
+      expectNoIdentity(received);
+    });
+
+    it("rejects invalid timing options before contacting the provider", async () => {
+      const { client, received } = await setup();
+      for (const seconds of [0, -1, NaN, Infinity, 2_147_484]) {
+        await expect(client.waitForCompletion("txn_test", { ...options, intervalSeconds: seconds })).rejects.toThrow(RangeError);
+        await expect(client.waitForCompletion("txn_test", { ...options, timeoutSeconds: seconds })).rejects.toThrow(RangeError);
+      }
+      expect(received).toEqual([]);
+    });
+
+    it("honors cancellation before polling and while waiting between attempts", async () => {
+      const { client } = await setup();
+      const advance = vi.spyOn(client, "advance").mockResolvedValue({ state: "awaiting_approval" });
+      const controller = new AbortController();
+      const wait = () => client.waitForCompletion("txn_test", { ...options, signal: controller.signal });
+      const waiting = wait();
+      await vi.advanceTimersByTimeAsync(100);
+      controller.abort();
+      await expect(waiting).rejects.toBe(controller.signal.reason);
+      await expect(wait()).rejects.toBe(controller.signal.reason);
+      expect(advance).toHaveBeenCalledTimes(1);
+      expect(vi.getTimerCount()).toBe(0);
+    });
+  });
+
   it("books a signed catalog offer from chat approval to completion without receiving identity values", async () => {
     const { svc, client, received } = await setup();
     const catalog = await client.listOffers();

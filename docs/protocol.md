@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | `GET /no-identity/v1/offers` | Agent | Signed current offers and the registry fingerprint. |
 | `POST /no-identity/v1/transactions` | Agent | Creates a transaction for an approved offer and returns a short-lived share URL. |
-| `GET /no-identity/v1/transactions/:id` | Same agent | Public transaction status and, when appropriate, a share link, continuation or locator. |
+| `GET /no-identity/v1/transactions/:id` | Same agent | Public transaction status and, when appropriate, a share link, continuation or locator. The agent can [poll with a deadline](agent-quickstart.md#wait-for-completion). |
 | `GET /no-identity/v1/share/:token` | Traveler's browser | Service share page; each new view supersedes the previous wallet request. |
 | `POST /no-identity/v1/share/:token/response` | Service share page | Accepts the configured wallet protocol only for the current view and exact origin. |
 | `POST /no-identity/v1/transactions/:id/complete` | Same agent | Completes with an unexpired authorization; returns a locator or a pending state. |

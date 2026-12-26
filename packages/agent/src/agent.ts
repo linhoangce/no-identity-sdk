@@ -113,4 +113,5 @@ export {
   type AgentClientErrorCode,
   type CatalogResult,
   type ClientOptions,
+  type WaitForCompletionOptions,
 } from "./agent-client.ts";
