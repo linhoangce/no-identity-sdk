@@ -14,6 +14,9 @@
     "multipaz:e2e": "tsx src/multipaz-e2e.ts",
     "web": "tsx src/web.ts",
     "e2e": "tsx src/e2e.ts",
+    "ucp": "tsx src/ucp/run.ts",
+    "ucp:e2e": "tsx src/ucp/e2e.ts",
+    "ucp:schemas": "tsx src/ucp/snapshot-schemas.ts",
     "record": "tsx src/record.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p web/tsconfig.json"
   },
@@ -28,6 +31,8 @@
   },
   "devDependencies": {
     "@types/node": "24.10.1",
+    "ajv": "8.20.0",
+    "ajv-formats": "3.0.1",
     "tsx": "4.23.15",
     "typescript": "5.9.3"
   }
