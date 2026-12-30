@@ -1,6 +1,6 @@
 # Personal agent quickstart
 
-Your agent uses `@no-identity/agent`. The [walkthrough](https://github.com/linhoangce/no-identity-sdk/blob/main/docs/examples/packed-booking.mjs) installs all five packages so you can try both sides of a booking without a wallet or a running server.
+Your agent uses `@no-identity/agent`. The [walkthrough](https://github.com/zeropaz/no-identity-sdk/blob/main/docs/examples/packed-booking.mjs) installs all five packages so you can try both sides of a booking without a wallet or a running server.
 
 Use Node.js 22.13 or later, npm and curl. Start outside the SDK repository. In Windows PowerShell, use `curl.exe` instead of `curl`.
 
@@ -9,7 +9,7 @@ mkdir agent-example
 cd agent-example
 npm init -y
 npm install @no-identity/agent @no-identity/booking-provider @no-identity/mdoc-request @no-identity/mdoc-verifier @no-identity/protocol
-curl -fsSL https://raw.githubusercontent.com/linhoangce/no-identity-sdk/main/docs/examples/packed-booking.mjs -o booking.mjs
+curl -fsSL https://raw.githubusercontent.com/zeropaz/no-identity-sdk/main/docs/examples/packed-booking.mjs -o booking.mjs
 node booking.mjs
 ```
 
@@ -19,9 +19,9 @@ You'll see offers from Example Rail and Example Lodge, followed by:
 Packed SDK walkthrough: two bookings completed, one reservation each, no identity values reached the agent.
 ```
 
-For an agent that talks to a provider over HTTP and asks for approval on the command line, see the [demo agent](https://github.com/linhoangce/no-identity-sdk/blob/main/examples/demo/src/agent.ts) and [Try the demo](getting-started.md#try-the-demo).
+For an agent that talks to a provider over HTTP and asks for approval on the command line, see the [demo agent](https://github.com/zeropaz/no-identity-sdk/blob/main/examples/demo/src/agent.ts) and [Try the demo](getting-started.md#try-the-demo).
 
-The [complete example](https://github.com/linhoangce/no-identity-sdk/blob/main/docs/examples/packed-booking.mjs) uses one agent key and the same `startBooking` function with a client per provider. It generates the agent key, pins each provider's public offer-signing key and registry document, and uses `fetchImpl` to dispatch requests to that provider's Hono app in process. Both bookings complete after simulated chat approval and a separate test-only wallet interaction. The agent never handles the wallet response.
+The [complete example](https://github.com/zeropaz/no-identity-sdk/blob/main/docs/examples/packed-booking.mjs) uses one agent key and the same `startBooking` function with a client per provider. It generates the agent key, pins each provider's public offer-signing key and registry document, and uses `fetchImpl` to dispatch requests to that provider's Hono app in process. Both bookings complete after simulated chat approval and a separate test-only wallet interaction. The agent never handles the wallet response.
 
 1. Link the agent to a provider's HTTPS origin. Pin its offer-signing public keys and registry document from an authenticated source. Share the agent's public key with the provider through the same approved relationship. Keep the signing keys out of the chat or tool transcripts.
 2. Call `listOffers()` and display the exact verified offer with `describeOffer(offer.view)`. Ask the traveler to approve its terms, price and requested fields.

@@ -11,8 +11,8 @@ Thank you for helping. The project is an early preview, and the most valuable co
 
 ## Find something to work on
 
-- [Good first issues](https://github.com/linhoangce/no-identity-sdk/labels/good%20first%20issue) are small and say when they are done.
-- [Help wanted](https://github.com/linhoangce/no-identity-sdk/labels/help%20wanted) covers larger work, some of which needs a design or a specific device.
+- [Good first issues](https://github.com/zeropaz/no-identity-sdk/labels/good%20first%20issue) are small and say when they are done.
+- [Help wanted](https://github.com/zeropaz/no-identity-sdk/labels/help%20wanted) covers larger work, some of which needs a design or a specific device.
 
 Comment on an issue before you start, so two people don't do the same work.
 
@@ -100,4 +100,4 @@ To cut a release:
 2. Tag the commit on `main` and push the tag: `git tag v<x.y.z> && git push origin v<x.y.z>`.
 3. The `release` workflow checks the tag matches every package version, runs the full check suite, packs and verifies the tarballs, publishes them in dependency order and opens a GitHub Release. Versions already in the registry are skipped, so a run interrupted by a partial publish can simply be rerun.
 
-Publishing authenticates with a granular npm access token stored as the `NPM_TOKEN` repository secret; npm tokens expire, so rotate it before it does. The stronger long-term setup is [trusted publishing](https://docs.npmjs.com/trusted-publishers/): configure a trusted publisher for each package on npmjs.com (GitHub Actions, repository `linhoangce/no-identity-sdk`, workflow `release.yml`) and the npm CLI uses short-lived OIDC credentials instead of the token automatically.
+Publishing authenticates with a granular npm access token stored as the `NPM_TOKEN` repository secret; npm tokens expire, so rotate it before it does. The stronger long-term setup is [trusted publishing](https://docs.npmjs.com/trusted-publishers/): configure a trusted publisher for each package on npmjs.com (GitHub Actions, repository `zeropaz/no-identity-sdk`, workflow `release.yml`) and the npm CLI uses short-lived OIDC credentials instead of the token automatically.

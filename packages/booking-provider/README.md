@@ -8,13 +8,13 @@ The booking-provider side of the No Identity booking protocol. `createBookingSer
 npm install @no-identity/booking-provider
 ```
 
-Part of the [No Identity SDK](https://github.com/linhoangce/no-identity-sdk#readme).
+Part of the [No Identity SDK](https://github.com/zeropaz/no-identity-sdk#readme).
 
 ```ts
 import { createBookingService, MemoryTransactionStore, publishOffer } from "@no-identity/booking-provider";
 ```
 
-See [Booking provider quickstart](https://github.com/linhoangce/no-identity-sdk/blob/main/docs/provider-quickstart.md).
+See [Booking provider quickstart](https://github.com/zeropaz/no-identity-sdk/blob/main/docs/provider-quickstart.md).
 
 ## License
 

@@ -75,8 +75,8 @@ private suspend fun init(state: File): File {
         serial = ASN1Integer.fromRandom(numBits = 128),
         validFrom = now - 1.days,
         validUntil = now + (5 * 365).days,
-        issuerAltNameUrl = "https://github.com/linhoangce/no-identity-sdk",
-        crlUrl = "https://github.com/linhoangce/no-identity-sdk/crl",
+        issuerAltNameUrl = "https://github.com/zeropaz/no-identity-sdk",
+        crlUrl = "https://github.com/zeropaz/no-identity-sdk/crl",
     )
     certFile.writeText(cert.toPem())
     keyFile.writeText(key.toPem())

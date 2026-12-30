@@ -13,12 +13,12 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/linhoangce/no-identity-sdk.git",
+    "url": "git+https://github.com/zeropaz/no-identity-sdk.git",
     "directory": "packages/agent"
   },
-  "homepage": "https://github.com/linhoangce/no-identity-sdk#readme",
+  "homepage": "https://github.com/zeropaz/no-identity-sdk#readme",
   "bugs": {
-    "url": "https://github.com/linhoangce/no-identity-sdk/issues"
+    "url": "https://github.com/zeropaz/no-identity-sdk/issues"
   },
   "type": "module",
   "engines": {
