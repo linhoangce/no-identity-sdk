@@ -1,9 +1,9 @@
 import { defineConfig, type DefaultTheme } from "vitepress";
 import { collectPage, writeLlms } from "./llms.ts";
 
-const repo = "https://github.com/linhoangce/no-identity-sdk";
-const site = "https://linhoangce.github.io/no-identity-sdk/";
-const base = "/no-identity-sdk/";
+const repo = "https://github.com/zeropaz/no-identity-sdk";
+const site = "https://zeropaz.com/";
+const base = "/";
 const description = "TypeScript SDKs for AI agents and booking providers. Your wallet sends ID details directly to the provider. Your agent gets the booking confirmation.";
 
 const sidebar: DefaultTheme.SidebarItem[] = [
@@ -110,7 +110,7 @@ export default defineConfig({
     socialLinks: [{ icon: "github", link: repo }],
     search: { provider: "local" },
     editLink: {
-      pattern: ({ filePath }) => `https://github.com/linhoangce/no-identity-sdk/edit/main/${filePath === "vision.md" ? "VISION.md" : `docs/${filePath}`}`,
+      pattern: ({ filePath }) => `https://github.com/zeropaz/no-identity-sdk/edit/main/${filePath === "vision.md" ? "VISION.md" : `docs/${filePath}`}`,
       text: "Edit this page on GitHub",
     },
     footer: { message: "Released under the Apache-2.0 license." },

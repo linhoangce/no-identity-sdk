@@ -4,7 +4,7 @@
 
 ## AI tools used
 
-Which tools, and for what. Write "none" if none. See [AI-assisted contributions](https://github.com/linhoangce/no-identity-sdk/blob/main/CONTRIBUTING.md#ai-assisted-contributions).
+Which tools, and for what. Write "none" if none. See [AI-assisted contributions](https://github.com/zeropaz/no-identity-sdk/blob/main/CONTRIBUTING.md#ai-assisted-contributions).
 
 ## Checklist
 

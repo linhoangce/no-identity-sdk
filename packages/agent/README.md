@@ -8,13 +8,13 @@ The personal-agent side of the No Identity booking protocol. `AgentClient` verif
 npm install @no-identity/agent
 ```
 
-Part of the [No Identity SDK](https://github.com/linhoangce/no-identity-sdk#readme).
+Part of the [No Identity SDK](https://github.com/zeropaz/no-identity-sdk#readme).
 
 ```ts
 import { AgentClient, describeOffer, shareButton } from "@no-identity/agent";
 ```
 
-See [Agent quickstart](https://github.com/linhoangce/no-identity-sdk/blob/main/docs/agent-quickstart.md).
+See [Agent quickstart](https://github.com/zeropaz/no-identity-sdk/blob/main/docs/agent-quickstart.md).
 
 ## License
 

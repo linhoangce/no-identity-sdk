@@ -122,9 +122,9 @@ This isn't anonymity. An itinerary or a booking locator can itself be personal i
 
 No Identity SDK is an early preview. Use synthetic identities only. Do not make real bookings.
 
-- The [scripted booking demo](https://linhoangce.github.io/no-identity-sdk/demo/index.html) uses a simulated wallet and a synthetic driving licence number. The provider receives the requested values. The agent gets a booking locator. The tests check the agent-facing responses in this flow, not an airline's other APIs.
-- In a [separate Android emulator test](https://linhoangce.github.io/no-identity-sdk/emulator-testing.html), the Multipaz Test App shared a synthetic name and date of birth through Chrome using ISO 18013-7 Annex C. That test did not share the licence number shown in the video.
-- [Tests with the Multipaz library](https://linhoangce.github.io/no-identity-sdk/wallet-testing.html#multipaz-library-without-a-device) exercise Annex C and signed OpenID4VP without a browser or device. Apple Wallet, Google Wallet and production passport acceptance remain unverified.
+- The [scripted booking demo](https://zeropaz.com/demo/index.html) uses a simulated wallet and a synthetic driving licence number. The provider receives the requested values. The agent gets a booking locator. The tests check the agent-facing responses in this flow, not an airline's other APIs.
+- In a [separate Android emulator test](https://zeropaz.com/emulator-testing.html), the Multipaz Test App shared a synthetic name and date of birth through Chrome using ISO 18013-7 Annex C. That test did not share the licence number shown in the video.
+- [Tests with the Multipaz library](https://zeropaz.com/wallet-testing.html#multipaz-library-without-a-device) exercise Annex C and signed OpenID4VP without a browser or device. Apple Wallet, Google Wallet and production passport acceptance remain unverified.
 
 The next test is to keep the airline, flight, required fields and reservation code the same. Change the agent interface. Then change the wallet profile. Check that the airline receives the right values and that none return to the agent.
 

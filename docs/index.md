@@ -16,7 +16,7 @@ hero:
       link: "#demo"
     - theme: alt
       text: GitHub
-      link: https://github.com/linhoangce/no-identity-sdk
+      link: https://github.com/zeropaz/no-identity-sdk
 
 features:
   - title: Agent SDK

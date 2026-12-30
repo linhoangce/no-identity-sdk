@@ -8,13 +8,13 @@ Decrypts and verifies ISO mdoc presentations returned through the browser Digita
 npm install @no-identity/mdoc-verifier
 ```
 
-Part of the [No Identity SDK](https://github.com/linhoangce/no-identity-sdk#readme).
+Part of the [No Identity SDK](https://github.com/zeropaz/no-identity-sdk#readme).
 
 ```ts
 import { decryptDcApiResponse, verifyDeviceResponse, verifyOpenId4VpResponse } from "@no-identity/mdoc-verifier";
 ```
 
-See [Protocol and wallet profile support](https://github.com/linhoangce/no-identity-sdk/blob/main/docs/protocol.md#presentation-profiles).
+See [Protocol and wallet profile support](https://github.com/zeropaz/no-identity-sdk/blob/main/docs/protocol.md#presentation-profiles).
 
 ## License
 

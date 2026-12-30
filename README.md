@@ -32,9 +32,9 @@ Your wallet sends the requested details directly to the service. The agent sees 
 
 In this scripted demo, you approve a specific flight with your agent, then approve sharing a **synthetic driving licence number** in the simulated wallet. Follow the green rows: Pacific Air gets the identity details. The agent gets a booking status and locator.
 
-[![Play the 30-second demo: the wallet shares a licence number with Pacific Air and the agent receives a booking locator.](.github/demo-preview.jpg)](https://linhoangce.github.io/no-identity-sdk/booking-demo.mp4)
+[![Play the 30-second demo: the wallet shares a licence number with Pacific Air and the agent receives a booking locator.](.github/demo-preview.jpg)](https://zeropaz.com/booking-demo.mp4)
 
-[Watch the video (30s)](https://linhoangce.github.io/no-identity-sdk/booking-demo.mp4) or [step through the requests](https://linhoangce.github.io/no-identity-sdk/demo/index.html).
+[Watch the video (30s)](https://zeropaz.com/booking-demo.mp4) or [step through the requests](https://zeropaz.com/demo/index.html).
 
 ## Tested with the Multipaz Test App
 
@@ -116,7 +116,7 @@ Apple Wallet and Google Wallet remain unverified.
 
 Star this repo to find it again as we test more wallets, or [follow the wallet testing roadmap](docs/roadmap.md#real-wallet-verification).
 
-- **First contribution.** Pick a [good first issue](https://github.com/linhoangce/no-identity-sdk/labels/good%20first%20issue). Each says what to change and when it is done.
+- **First contribution.** Pick a [good first issue](https://github.com/zeropaz/no-identity-sdk/labels/good%20first%20issue). Each says what to change and when it is done.
 - **Wallet testing.** If you have an Android phone with Google Wallet, an iPhone with an ID in Apple Wallet, or relying-party access with either, [Testing with a real wallet](docs/wallet-testing.md) explains how to run the demo provider against it and what to report.
 - **Roadmap items.** The [roadmap](docs/roadmap.md) lists what is missing, including a durable store, an agent linking flow and an MCP tool wrapper.
 - **Everything else.** See [Contributing](CONTRIBUTING.md).
@@ -124,13 +124,13 @@ Star this repo to find it again as we test more wallets, or [follow the wallet t
 
 ## Documentation
 
-The documentation is published at [linhoangce.github.io/no-identity-sdk](https://linhoangce.github.io/no-identity-sdk/).
+The documentation is published at [zeropaz.com](https://zeropaz.com/).
 
 - [Getting started](docs/getting-started.md)
 - [The web demo](docs/demo.md)
 - [Agent quickstart](docs/agent-quickstart.md)
 - [Booking provider quickstart](docs/provider-quickstart.md)
-- [Building with coding agents](docs/coding-agents.md): [llms.txt](https://linhoangce.github.io/no-identity-sdk/llms.txt), [llms-full.txt](https://linhoangce.github.io/no-identity-sdk/llms-full.txt) and rules for a project's `AGENTS.md`
+- [Building with coding agents](docs/coding-agents.md): [llms.txt](https://zeropaz.com/llms.txt), [llms-full.txt](https://zeropaz.com/llms-full.txt) and rules for a project's `AGENTS.md`
 - [Protocol and wallet profile support](docs/protocol.md)
 - [Testing with a real wallet](docs/wallet-testing.md)
 - [Roadmap](docs/roadmap.md)

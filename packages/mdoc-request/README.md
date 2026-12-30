@@ -8,13 +8,13 @@ Builds mdoc presentation requests for the browser Digital Credentials API from a
 npm install @no-identity/mdoc-request
 ```
 
-Part of the [No Identity SDK](https://github.com/linhoangce/no-identity-sdk#readme).
+Part of the [No Identity SDK](https://github.com/zeropaz/no-identity-sdk#readme).
 
 ```ts
 import { buildAppleWalletRequest, buildOpenId4VpRequest, webCryptoReaderAuthSigner } from "@no-identity/mdoc-request";
 ```
 
-See [Protocol and wallet profile support](https://github.com/linhoangce/no-identity-sdk/blob/main/docs/protocol.md#presentation-profiles).
+See [Protocol and wallet profile support](https://github.com/zeropaz/no-identity-sdk/blob/main/docs/protocol.md#presentation-profiles).
 
 ## License
 

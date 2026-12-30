@@ -8,13 +8,13 @@ The shared contract of the No Identity booking protocol: signed offers, booking 
 npm install @no-identity/protocol
 ```
 
-Part of the [No Identity SDK](https://github.com/linhoangce/no-identity-sdk#readme).
+Part of the [No Identity SDK](https://github.com/zeropaz/no-identity-sdk#readme).
 
 ```ts
 import { DEFAULT_FIELD_REGISTRY, FieldRegistry, generateSigningKey, publishOffer, verifyBookingIntent } from "@no-identity/protocol";
 ```
 
-See [Protocol and wallet profile support](https://github.com/linhoangce/no-identity-sdk/blob/main/docs/protocol.md).
+See [Protocol and wallet profile support](https://github.com/zeropaz/no-identity-sdk/blob/main/docs/protocol.md).
 
 ## License
 

@@ -8,7 +8,7 @@ You need Node.js 22.13 or later and pnpm 9.4.0 (`npm install --global pnpm@9.4.0
 
 ### Try the demo
 
-From the root of a [fresh clone](https://github.com/linhoangce/no-identity-sdk), run these four commands in cmd, PowerShell or a POSIX shell:
+From the root of a [fresh clone](https://github.com/zeropaz/no-identity-sdk), run these four commands in cmd, PowerShell or a POSIX shell:
 
 ```sh
 pnpm install --frozen-lockfile
@@ -52,7 +52,7 @@ pnpm demo:e2e
 ```
 
 - `pnpm example` books once in process with the Annex C adapter and synthetic credentials.
-- `pnpm test:packages` packs the five packages, installs the tarballs into a separate project and runs the [packed walkthrough](https://github.com/linhoangce/no-identity-sdk/blob/main/docs/examples/packed-booking.mjs) there.
+- `pnpm test:packages` packs the five packages, installs the tarballs into a separate project and runs the [packed walkthrough](https://github.com/zeropaz/no-identity-sdk/blob/main/docs/examples/packed-booking.mjs) there.
 - `pnpm demo:e2e` runs a provider server, an agent and a synthetic wallet as separate processes over HTTP, then the same booking through the web demo's server.
 
 ## Run the packed consumer
