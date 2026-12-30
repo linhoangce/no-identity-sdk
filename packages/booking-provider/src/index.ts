@@ -69,12 +69,39 @@ const scriptJson = (value: unknown) => JSON.stringify(value).replace(/</g, "\\u0
 
 export function createBookingService(config: BookingServiceConfig): Hono {
   const c = { ...config, registry: FieldRegistry.load(config.registryDocument) };
-  if ((c.presentation === undefined) === (c.readerAuthSigner === undefined) || (c.presentation !== undefined && (!Array.isArray(c.presentation) || c.presentation.length === 0 || new Set(c.presentation.map(a => a.protocol)).size !== c.presentation.length))) throw new Error("invalid service configuration");
+  if ((c.presentation === undefined) === (c.readerAuthSigner === undefined)) {
+    throw new Error("invalid service configuration: set exactly one of presentation or readerAuthSigner");
+  }
+  if (c.presentation !== undefined && (!Array.isArray(c.presentation) || c.presentation.length === 0)) {
+    throw new Error("invalid service configuration: presentation must be a non-empty array");
+  }
+  if (c.presentation !== undefined && new Set(c.presentation.map(a => a.protocol)).size !== c.presentation.length) {
+    throw new Error("invalid service configuration: presentation protocols must be unique");
+  }
   const presentation = c.presentation ? [...c.presentation] : [createAnnexCAdapter({ readerAuthSigner: c.readerAuthSigner! })];
-  if (c.environment !== "test" && presentation.some(adapter => adapter.testOnly)) throw new Error("invalid service configuration");
+  if (c.environment !== "test" && presentation.some(adapter => adapter.testOnly)) {
+    throw new Error('invalid service configuration: a testOnly presentation adapter needs environment "test"');
+  }
   const origin = new URL(c.origin);
   const localTestOrigin = c.environment === "test" && origin.protocol === "http:" && origin.hostname === "localhost";
-  if (origin.origin !== c.origin || c.serviceId !== c.origin || (origin.protocol !== "https:" && !localTestOrigin) || !c.serviceName.length || c.serviceName.length > 120 || ![c.shareTtlSeconds, c.continuationTtlSeconds].every(n => Number.isSafeInteger(n) && n > 0)) throw new Error("invalid service configuration");
+  if (origin.protocol !== "https:" && !localTestOrigin) {
+    throw new Error('invalid service configuration: origin must be an https:// origin (or http://localhost in environment "test")');
+  }
+  if (origin.origin !== c.origin) {
+    throw new Error("invalid service configuration: origin must be an https:// origin with no path");
+  }
+  if (c.serviceId !== c.origin) {
+    throw new Error("invalid service configuration: serviceId must equal origin");
+  }
+  if (!c.serviceName.length || c.serviceName.length > 120) {
+    throw new Error("invalid service configuration: serviceName must be between 1 and 120 characters");
+  }
+  if (!Number.isSafeInteger(c.shareTtlSeconds) || c.shareTtlSeconds <= 0) {
+    throw new Error("invalid service configuration: shareTtlSeconds must be a positive safe integer");
+  }
+  if (!Number.isSafeInteger(c.continuationTtlSeconds) || c.continuationTtlSeconds <= 0) {
+    throw new Error("invalid service configuration: continuationTtlSeconds must be a positive safe integer");
+  }
   const registryDocument = structuredClone(c.registryDocument);
   if (registryDocument.version !== config.registry.version || registryDocument.fields.some(f => {
     const registered = config.registry.get(f.id);

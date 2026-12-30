@@ -95,6 +95,37 @@ describe("presentation adapters", () => {
     ]) expect(() => createBookingService({ ...config, ...overrides })).toThrow("invalid service configuration");
   });
 
+  it("names the failing setting in each service configuration error", async () => {
+    const { config, annex, fake, readerAuthSigner } = await setup();
+    const testOnlyAdapter: PresentationAdapter = { ...fake, testOnly: true };
+    const cases: [Partial<BookingServiceConfig>, string][] = [
+      [{ presentation: undefined }, "invalid service configuration: set exactly one of presentation or readerAuthSigner"],
+      [{ readerAuthSigner }, "invalid service configuration: set exactly one of presentation or readerAuthSigner"],
+      [{ presentation: [] }, "invalid service configuration: presentation must be a non-empty array"],
+      [{ presentation: "bad" as unknown as PresentationAdapter[] }, "invalid service configuration: presentation must be a non-empty array"],
+      [{ presentation: [annex, { ...annex }] }, "invalid service configuration: presentation protocols must be unique"],
+      [{ presentation: [testOnlyAdapter] }, 'invalid service configuration: a testOnly presentation adapter needs environment "test"'],
+      [{ origin: "http://example.com", serviceId: "http://example.com" }, 'invalid service configuration: origin must be an https:// origin (or http://localhost in environment "test")'],
+      [{ origin: "http://127.0.0.1:8787", serviceId: "http://127.0.0.1:8787", environment: "test" }, 'invalid service configuration: origin must be an https:// origin (or http://localhost in environment "test")'],
+      [{ origin: "https://adapters.synthetic.example/path", serviceId: "https://adapters.synthetic.example/path" }, "invalid service configuration: origin must be an https:// origin with no path"],
+      [{ origin: "https://adapters.synthetic.example/", serviceId: "https://adapters.synthetic.example/" }, "invalid service configuration: origin must be an https:// origin with no path"],
+      [{ serviceId: "https://other.synthetic.example" }, "invalid service configuration: serviceId must equal origin"],
+      [{ serviceName: "" }, "invalid service configuration: serviceName must be between 1 and 120 characters"],
+      [{ serviceName: "a".repeat(121) }, "invalid service configuration: serviceName must be between 1 and 120 characters"],
+      [{ shareTtlSeconds: 0 }, "invalid service configuration: shareTtlSeconds must be a positive safe integer"],
+      [{ shareTtlSeconds: -1 }, "invalid service configuration: shareTtlSeconds must be a positive safe integer"],
+      [{ shareTtlSeconds: 1.5 }, "invalid service configuration: shareTtlSeconds must be a positive safe integer"],
+      [{ shareTtlSeconds: Number.NaN }, "invalid service configuration: shareTtlSeconds must be a positive safe integer"],
+      [{ continuationTtlSeconds: 0 }, "invalid service configuration: continuationTtlSeconds must be a positive safe integer"],
+      [{ continuationTtlSeconds: -5 }, "invalid service configuration: continuationTtlSeconds must be a positive safe integer"],
+      [{ continuationTtlSeconds: 1.5 }, "invalid service configuration: continuationTtlSeconds must be a positive safe integer"],
+      [{ continuationTtlSeconds: Number.POSITIVE_INFINITY }, "invalid service configuration: continuationTtlSeconds must be a positive safe integer"],
+    ];
+    for (const [overrides, message] of cases) {
+      expect(() => createBookingService({ ...config, ...overrides })).toThrow(message);
+    }
+  });
+
   it("completes the agent-to-share-to-complete flow with explicit Annex C configuration", async () => {
     const h = await setup(), s = h.service();
     const created = await s.create(), url = shareButton(created)!.url;
