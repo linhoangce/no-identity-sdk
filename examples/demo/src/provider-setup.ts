@@ -7,7 +7,7 @@ import type { parseArgs } from "node:util";
 import {
   AdjustableClock, DEFAULT_FIELD_REGISTRY, FieldRegistry, MDL, MemoryTransactionStore,
   createAnnexCAdapter, createBookingService, createOpenId4VpAdapter, publishOffer, webCryptoReaderAuthSigner,
-  type PresentationAdapter, type Reservation,
+  type BookingSink, type PresentationAdapter, type Reservation,
 } from "@no-identity/booking-provider";
 import { DEFAULT_ORIGIN, SERVICE_NAME, derBlocks, fail, loadSigningKey, parseOrigin, readJson, statePath, userPath } from "./shared.ts";
 
@@ -51,6 +51,7 @@ export const PROVIDER_HELP = `  --origin <url>        Public origin of this prov
 export type ProviderValues = ReturnType<typeof parseArgs<{ options: typeof providerOptions }>>["values"];
 export interface ProviderHooks {
   log(line: string): void;
+  wrapSink?(sink: BookingSink): BookingSink;
   onEvent?(event: { event: string; txn_id?: string; code?: string; reason?: string }): void;
   onReservation?(entry: { offer_id: string; fields: { id: string; length: number; value?: string }[] }): void;
 }
@@ -113,22 +114,23 @@ export async function createDemoProvider(values: ProviderValues, hooks: Provider
   }, { key: await loadSigningKey("provider-key.json"), registry, clock }).catch(error => fail(`The demo offer is not valid: ${error.message}`));
 
   const reservations = new Map<string, Reservation>();
+  const sink: BookingSink = {
+    async reserve(reservation) {
+      if (reservations.has(reservation.reservation_key)) return;
+      reservations.set(reservation.reservation_key, reservation);
+      const passenger = Object.entries(reservation.passenger);
+      hooks.log(`Reservation recorded (${reservations.size} in total) for ${reservation.offer_id}: ${passenger.map(([id, value]) => showValues ? `${id}=${JSON.stringify(value)}` : `${id} (${[...value].length} characters)`).join(", ")}`);
+      hooks.onReservation?.({ offer_id: reservation.offer_id, fields: passenger.map(([id, value]) => ({ id, length: [...value].length, ...(showValues ? { value } : {}) })) });
+    },
+    async lookup(key) { return reservations.has(key); },
+  };
   const app = createBookingService({
     serviceId: origin, serviceName: offer.offer.service.name, origin,
     currentOffer: id => id === offer.offer.offer_id ? offer : undefined, catalogOffers: () => [offer],
     registry, registryDocument, linkedAgentKeys: [readJson("agent-key.public.json")],
     presentation, trustAnchors, environment: "test",
     store: new MemoryTransactionStore(), clock, shareTtlSeconds: 600, continuationTtlSeconds: 600,
-    sink: {
-      async reserve(reservation) {
-        if (reservations.has(reservation.reservation_key)) return;
-        reservations.set(reservation.reservation_key, reservation);
-        const passenger = Object.entries(reservation.passenger);
-        hooks.log(`Reservation recorded (${reservations.size} in total) for ${reservation.offer_id}: ${passenger.map(([id, value]) => showValues ? `${id}=${JSON.stringify(value)}` : `${id} (${[...value].length} characters)`).join(", ")}`);
-        hooks.onReservation?.({ offer_id: reservation.offer_id, fields: passenger.map(([id, value]) => ({ id, length: [...value].length, ...(showValues ? { value } : {}) })) });
-      },
-      async lookup(key) { return reservations.has(key); },
-    },
+    sink: hooks.wrapSink?.(sink) ?? sink,
     log: event => {
       hooks.log(`[provider] ${[event.event, event.txn_id, event.code, event.reason && `(${event.reason})`].filter(Boolean).join(" ")}`);
       hooks.onEvent?.(event);
