@@ -9,6 +9,7 @@ on:
       - examples/demo/**
       - packages/**
       - scripts/site-demo.mjs
+      - wrangler.jsonc
       - package.json
       - pnpm-lock.yaml
       - pnpm-workspace.yaml
@@ -22,6 +23,7 @@ on:
       - examples/demo/**
       - packages/**
       - scripts/site-demo.mjs
+      - wrangler.jsonc
       - package.json
       - pnpm-lock.yaml
       - pnpm-workspace.yaml
@@ -58,6 +60,8 @@ jobs:
       - if: github.event_name != 'pull_request'
         run: pnpm demo:record
       - run: pnpm docs:build
+      - run: pnpm exec wrangler deploy --dry-run
+      - run: pnpm exec wrangler deploy --config docs/wrangler.jsonc --dry-run
       - if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v5
         with:

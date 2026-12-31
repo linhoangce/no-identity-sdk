@@ -10,7 +10,7 @@ The web demo shows one booking from the traveler's side and from the network's s
 
 <p class="demo-links"><a href="demo/index.html" target="_blank" rel="noopener">Open full screen</a> · <a href="getting-started.html#try-the-demo">Run it locally</a></p>
 
-Tap the suggestion in the phone to start. The [landing page](/#demo) plays the same recording by itself, step by step, in a loop.
+Tap the suggestion in the phone to start, or [watch the 30-second video](https://zeropaz.com/booking-demo.mp4).
 
 ## What is real and what is simulated
 
@@ -48,7 +48,7 @@ The page's API answers only requests that carry the token in the link it prints,
 
 ## The recording on this site
 
-`pnpm demo:record` runs the web demo with the synthetic wallet three times (a booking, a declined offer and a cancelled wallet step) and writes everything the page saw after each step to `examples/demo/web/recording.json`. The provider runs for the reserved domain `pacific-air.example`. The site replays the recording with the same page; nothing in the replay is generated in the browser. On the landing page, `?autoplay` makes the page press each button itself and start again after the booking.
+`pnpm demo:record` runs the web demo with the synthetic wallet three times (a booking, a declined offer and a cancelled wallet step) and writes everything the page saw after each step to `examples/demo/web/recording.json`. The provider runs for the reserved domain `pacific-air.example`. The site replays the recording with the same page; nothing in the replay is generated in the browser.
 
 `pnpm demo:record --check` runs it again and fails if the agent's messages or the requests no longer match the committed recording. The site's workflow runs this check, so a change to the demo needs a fresh recording in the same pull request.
 

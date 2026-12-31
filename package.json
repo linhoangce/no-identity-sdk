@@ -27,7 +27,11 @@
     "demo:record": "node scripts/pnpm.mjs --filter @no-identity/demo run record",
     "docs:dev": "node scripts/pnpm.mjs --filter @no-identity/docs run docs:dev",
     "docs:build": "node scripts/pnpm.mjs --filter @no-identity/docs run docs:build",
-    "docs:preview": "node scripts/pnpm.mjs --filter @no-identity/docs run docs:preview"
+    "docs:preview": "node scripts/pnpm.mjs --filter @no-identity/docs run docs:preview",
+    "sdk-docs:build": "node scripts/pnpm.mjs --filter @no-identity/docs run sdk-docs:build",
+    "site:dev": "node scripts/pnpm.mjs --filter @no-identity/docs run site:dev",
+    "site:build": "node scripts/pnpm.mjs --filter @no-identity/docs run site:build",
+    "site:preview": "node scripts/pnpm.mjs --filter @no-identity/docs run site:preview"
   },
   "devDependencies": {
     "@types/node": "24.10.1",

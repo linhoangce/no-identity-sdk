@@ -4,7 +4,7 @@
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
-import type { DefaultTheme, PageData, SiteConfig } from "vitepress";
+import type { DefaultTheme, SiteConfig } from "vitepress";
 
 export interface LlmsOptions {
   /** The published site, with a trailing slash. Relative links in llms.txt resolve against it. */
@@ -16,13 +16,6 @@ export interface LlmsOptions {
   sidebar: DefaultTheme.SidebarItem[];
   /** One line per sidebar link for llms.txt. Pages without one get their first paragraph. */
   descriptions: Record<string, string>;
-}
-
-const pages = new Map<string, PageData>();
-
-/** Call from transformPageData: the landing page's hero and features live in its frontmatter. */
-export function collectPage(pageData: PageData): void {
-  pages.set(pageData.relativePath, pageData);
 }
 
 // <!--@include: ../README.md#flow--> and similar, as VitePress expands them.
@@ -61,7 +54,7 @@ function clean(markdown: string, site: string): string {
       container = false;
       continue;
     }
-    // HTML blocks (the demo's iframe and its links) and comments mean nothing outside the site.
+    // Omit component markup, embedded media and comments.
     if (/^\s*</.test(line)) continue;
     out.push(container ? `> ${line}`.trimEnd() : line);
   }
@@ -69,22 +62,6 @@ function clean(markdown: string, site: string): string {
     .replace(/\]\((\/[^)\s]*)\)/g, (_, path: string) => `](${markdownUrl(path, site)})`)
     .replace(/\n{3,}/g, "\n\n")
     .trim();
-}
-
-const plain = (html: string) => html.replace(/<code>(.*?)<\/code>/g, "`$1`").replace(/<[^>]+>/g, "");
-
-function landing(pageData: PageData, body: string, site: string): string {
-  const { hero = {}, features = [] } = pageData.frontmatter as { hero?: Record<string, string>; features?: Record<string, string>[] };
-  const lines = [`# ${hero.name ?? pageData.title}`, "", `> ${[hero.text, hero.tagline].filter(Boolean).join(" ")}`, ""];
-  if (features.length) {
-    lines.push("## Features", "");
-    for (const feature of features) {
-      const link = feature.link ? ` See [${feature.linkText ?? feature.title}](${markdownUrl(feature.link, site)}).` : "";
-      lines.push(`- **${feature.title}**: ${plain(feature.details ?? "")}${link}`);
-    }
-    lines.push("");
-  }
-  return `${lines.join("\n")}\n${body}`;
 }
 
 /** The first paragraph after the title, cut at a sentence end, for the page's line in llms.txt. */
@@ -105,17 +82,15 @@ export function writeLlms(config: SiteConfig, options: LlmsOptions): void {
   for (const page of config.pages) {
     const file = join(config.srcDir, page);
     const source = expandIncludes(readFileSync(file, "utf8").replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, ""), file);
-    const body = clean(source, site);
-    const pageData = pages.get(page);
-    const markdown = page === "index.md" && pageData ? landing(pageData, body, site) : body;
+    const markdown = clean(source, site);
     copies.set(page, `${markdown}\n`);
     writeFileSync(join(config.outDir, page), `${markdown}\n`);
   }
 
   const index = [`# ${options.title}`, "", `> ${options.summary}`, "", `Base URL: ${site}`, "", options.notes.trim(), ""];
   const order = ["index.md"];
-  const tagline = (pages.get("index.md")?.frontmatter.hero as { tagline?: string } | undefined)?.tagline ?? options.summary;
-  index.push("## Overview", "", `- [${options.title}](index.md): landing page. ${tagline}`, "");
+  const tagline = summary(copies.get("index.md") ?? "") || options.summary;
+  index.push("## Overview", "", `- [${options.title}](index.md): ${tagline}`, "");
   for (const group of options.sidebar) {
     index.push(`## ${group.text}`, "");
     for (const item of group.items ?? []) {

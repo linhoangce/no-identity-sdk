@@ -34,7 +34,7 @@ In this scripted demo, you approve a specific flight with your agent, then appro
 
 [![Play the 30-second demo: the wallet shares a licence number with Pacific Air and the agent receives a booking locator.](.github/demo-preview.jpg)](https://zeropaz.com/booking-demo.mp4)
 
-[Watch the video (30s)](https://zeropaz.com/booking-demo.mp4) or [step through the requests](https://zeropaz.com/demo/index.html).
+[Watch the video (30s)](https://zeropaz.com/booking-demo.mp4) or [step through the requests](https://docs.zeropaz.com/demo/).
 
 ## Tested with the Multipaz Test App
 
@@ -124,13 +124,13 @@ Star this repo to find it again as we test more wallets, or [follow the wallet t
 
 ## Documentation
 
-The documentation is published at [zeropaz.com](https://zeropaz.com/).
+The documentation is published at [docs.zeropaz.com](https://docs.zeropaz.com/).
 
 - [Getting started](docs/getting-started.md)
 - [The web demo](docs/demo.md)
 - [Agent quickstart](docs/agent-quickstart.md)
 - [Booking provider quickstart](docs/provider-quickstart.md)
-- [Building with coding agents](docs/coding-agents.md): [llms.txt](https://zeropaz.com/llms.txt), [llms-full.txt](https://zeropaz.com/llms-full.txt) and rules for a project's `AGENTS.md`
+- [Building with coding agents](docs/coding-agents.md): [llms.txt](https://docs.zeropaz.com/llms.txt), [llms-full.txt](https://docs.zeropaz.com/llms-full.txt) and rules for a project's `AGENTS.md`
 - [Protocol and wallet profile support](docs/protocol.md)
 - [Testing with a real wallet](docs/wallet-testing.md)
 - [Roadmap](docs/roadmap.md)

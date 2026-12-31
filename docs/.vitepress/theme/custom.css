@@ -2,21 +2,6 @@
   --vp-c-brand-1: #4f53e3;
   --vp-c-brand-2: #5b5fef;
   --vp-c-brand-3: #5b5fef;
-  --vp-home-hero-name-color: transparent;
-  --vp-home-hero-name-background: linear-gradient(120deg, #0b2545 10%, #5b5fef 90%);
-}
-.dark {
-  --vp-home-hero-name-background: linear-gradient(120deg, #c7d2fe 10%, #8b8ff7 90%);
-}
-
-/* The landing page's Markdown below the hero and features. */
-.VPHome .vp-doc {
-  max-width: 1152px;
-  margin: 0 auto;
-  padding: 48px 24px 24px;
-}
-@media (min-width: 960px) {
-  .VPHome .vp-doc { padding: 64px 64px 32px; }
 }
 
 /* The replay of the web demo. It needs about 1100 px to show the phone beside the requests. */
