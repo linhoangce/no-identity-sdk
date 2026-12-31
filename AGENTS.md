@@ -14,6 +14,7 @@ pnpm test           # builds first
 pnpm example
 pnpm test:packages
 pnpm demo:e2e
+pnpm demo:otel:e2e  # optional: local trace privacy test; see examples/demo/otel/README.md for setup
 pnpm demo:web       # local web demo; run pnpm demo:init once first
 pnpm demo:record    # after changing what the web demo shows; commit examples/demo/web/recording.json
 pnpm demo:ucp       # UCP checkout experiment with a private wallet handoff; see examples/demo/ucp.md

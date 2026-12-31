@@ -22,6 +22,7 @@
     "demo:multipaz:e2e": "node scripts/pnpm.mjs --filter @no-identity/demo run multipaz:e2e",
     "demo:web": "node scripts/pnpm.mjs --filter @no-identity/demo run web",
     "demo:e2e": "node scripts/pnpm.mjs --filter @no-identity/demo run e2e",
+    "demo:otel:e2e": "node scripts/pnpm.mjs --filter @no-identity/demo run otel:e2e",
     "demo:ucp": "node scripts/pnpm.mjs --filter @no-identity/demo run ucp",
     "demo:ucp:e2e": "node scripts/pnpm.mjs --filter @no-identity/demo run ucp:e2e",
     "demo:record": "node scripts/pnpm.mjs --filter @no-identity/demo run record",
