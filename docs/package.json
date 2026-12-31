@@ -8,10 +8,10 @@
   "scripts": {
     "docs:dev": "node ../scripts/site-demo.mjs && vitepress dev",
     "docs:build": "pnpm sdk-docs:build && pnpm site:build",
-    "sdk-docs:build": "node ../scripts/site-demo.mjs && vitepress build",
+    "sdk-docs:build": "node ../scripts/site-demo.mjs && vitepress build && node worker-config.mjs wrangler.jsonc",
     "docs:preview": "vitepress preview",
     "site:dev": "vitepress dev landing",
-    "site:build": "vitepress build landing",
+    "site:build": "vitepress build landing && node worker-config.mjs ../wrangler.jsonc",
     "site:preview": "vitepress preview landing"
   },
   "devDependencies": {

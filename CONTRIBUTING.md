@@ -95,16 +95,19 @@ A branch that depends on another unmerged branch starts from that branch, and it
 
 ## Website deployment
 
-Connect each Cloudflare Worker to the same repository. Its root directory selects the matching `wrangler.jsonc` and is the working directory for its commands.
+Connect each Cloudflare Worker to the same repository and set both production branches to `main`. Configure the build, deploy and preview commands separately in Workers Builds.
 
 | Worker | Domain | Root directory | Build command |
 | --- | --- | --- | --- |
 | `zeropaz-docs` | `docs.zeropaz.com` | `docs` | `pnpm -w build && pnpm -w demo:record && pnpm sdk-docs:build` |
 | `zeropaz-site` | `zeropaz.com`, `www.zeropaz.com` | repository root | `pnpm site:build` |
 
-Use `pnpm exec wrangler deploy` to deploy and `pnpm exec wrangler preview` for previews. Workers Builds installs dependencies before the build. The existing root build command ending in `pnpm docs:build` also works because it builds both outputs.
+| Worker | Deploy command | Preview command |
+| --- | --- | --- |
+| `zeropaz-docs` | `pnpm -w exec wrangler deploy --config docs/wrangler.jsonc` | `pnpm -w exec wrangler preview --config docs/wrangler.jsonc` |
+| `zeropaz-site` | `pnpm -w exec wrangler deploy --config wrangler.jsonc` | `pnpm -w exec wrangler preview --config wrangler.jsonc` |
 
-For the initial cutover, deploy `zeropaz-docs` from the feature branch first. Check `/`, `/getting-started`, `/demo` (guide), `/demo/` (replay) and `/llms.txt` on the docs domain before merging. Then set both production branches to `main`. The landing Worker redirects old guide, replay and Markdown URLs to the docs Worker. Keep the existing root build command until the new revision is on `main`.
+`-w` runs Wrangler at the workspace root. Explicit `--config` paths take precedence. For default commands without `--config`, each Workers Builds job writes [Wrangler config redirects](https://developers.cloudflare.com/workers/wrangler/configuration/#generated-wrangler-configuration) for the site it built. Use the individual build commands above: `pnpm docs:build` builds both sites with the landing page last. Local builds do not create redirects.
 
 To test Cloudflare routing after `pnpm docs:build`, run `pnpm exec wrangler dev --local --port 8787` and `pnpm exec wrangler dev --local --config docs/wrangler.jsonc --port 8788` in separate terminals. Cross-site links and redirects use the production hostnames.
 
