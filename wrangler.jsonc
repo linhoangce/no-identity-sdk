@@ -2,6 +2,7 @@
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "zeropaz-site",
   "compatibility_date": "2026-12-30",
+  "previews": {},
   "routes": [
     { "pattern": "zeropaz.com", "custom_domain": true },
     { "pattern": "www.zeropaz.com", "custom_domain": true }
