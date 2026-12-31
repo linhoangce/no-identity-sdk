@@ -5,7 +5,12 @@ titleTemplate: Identity separation for agentic bookings
 description: Zeropaz enables AI agents to complete transactions without accessing personal information. See how agents, airlines and digital wallets work together.
 ---
 
-<LandingPage>
+<script setup>
+const email = "linh@zeropaz.com";
+const partnership = `mailto:${email}?subject=Zeropaz%20design%20partnership`;
+</script>
+
+<LandingPage :email="email">
 
 <template #hero>
 
@@ -15,7 +20,7 @@ Zeropaz lets AI agents complete bookings without accessing personal information.
 
 <div class="actions">
 
-[Explore the SDK](https://docs.zeropaz.com/) [Become a design partner][partnership]
+[Explore the SDK](https://docs.zeropaz.com/) <a :href="partnership">Become a design partner</a>
 
 </div>
 </template>
@@ -62,11 +67,9 @@ Use the TypeScript packages to build a booking service or an AI agent and inspec
 
 ## Test a booking flow with us
 
-We're inviting airline, booking platform, AI agent and wallet teams to become design partners. Bring one checkout flow and we'll test what each party receives.
+If you build an airline checkout, booking platform, AI agent or digital wallet, tell us which booking flow you'd like to test.
 
-[Start a public GitHub discussion][partnership]
+<p><a :href="partnership">Email the Zeropaz team</a></p>
 
 </section>
 </LandingPage>
-
-[partnership]: https://github.com/zeropaz/no-identity-sdk/discussions/new?category=general&title=Zeropaz%20design%20partnership

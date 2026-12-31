@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { ref } from "vue";
 
+defineProps<{ email: string }>();
+
 const menuOpen = ref(false);
 const player = ref<HTMLDialogElement>();
 const video = ref<HTMLVideoElement>();
@@ -61,9 +63,12 @@ function playDemo() {
       </main>
       <footer>
         <a class="brand" href="#top"><img src="/brand/mark.svg" width="26" height="24" alt="">Zeropaz</a>
-        <a href="https://docs.zeropaz.com/vision">Vision</a>
-        <a href="https://docs.zeropaz.com/roadmap">Roadmap</a>
-        <a href="https://github.com/zeropaz/no-identity-sdk/security">Security</a>
+        <a class="contact" :href="`mailto:${email}`">{{ email }}</a>
+        <div class="resources">
+          <a href="https://docs.zeropaz.com/vision">Vision</a>
+          <a href="https://docs.zeropaz.com/roadmap">Roadmap</a>
+          <a href="https://github.com/zeropaz/no-identity-sdk/security">Security</a>
+        </div>
       </footer>
     </div>
   </div>
@@ -150,7 +155,7 @@ function playDemo() {
 .zeropaz .actions a:first-child:hover { background: #1042c2; }
 .zeropaz .actions a + a { border: 1px solid #aab1bb; }
 .zeropaz .actions a + a:hover { border-color: var(--ink); }
-.zeropaz .actions a:first-child::after, .zeropaz section :where(p, li) a::after {
+.zeropaz .actions a:first-child::after, .zeropaz section:not(.partner) :where(p, li) a::after {
   content: "";
   width: 1.2em;
   height: 1.2em;
@@ -158,7 +163,6 @@ function playDemo() {
   background: currentColor;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M2 10h16M11 3l7 7-7 7' fill='none' stroke='black' stroke-width='1.7'/%3E%3C/svg%3E") center / contain no-repeat;
 }
-.zeropaz .partner p a::after { transform: rotate(-45deg); }
 .zeropaz .film {
   /* Cropped and recolored from https://images.unsplash.com/photo-1436491865332-7a61a109cc05 */
   background: #243b60 url("/brand/flight.webp") center 51% / cover;
@@ -250,7 +254,9 @@ function playDemo() {
 .zeropaz .partner h2 { margin-bottom: 18px; }
 .zeropaz .partner p a { background: var(--blue); color: white; margin-top: 26px; }
 .zeropaz footer { gap: 28px; font-size: 15px; }
-.zeropaz footer .brand { margin-right: auto; font-size: 21px; }
+.zeropaz footer .brand { font-size: 21px; }
+.zeropaz footer .contact { margin-right: auto; }
+.zeropaz footer .resources { display: flex; gap: inherit; }
 
 @media (min-width: 1081px) and (max-height: 820px) {
   .zeropaz header { height: 80px; }
@@ -296,7 +302,12 @@ function playDemo() {
   .zeropaz .play { width: 50px; }
   .zeropaz .film, .zeropaz .partner { border-radius: 16px; }
   .zeropaz footer { gap: 16px; font-size: 14px; }
-  .zeropaz footer .brand { font-size: 0; gap: 0; }
+  .zeropaz footer .brand { font-size: 19px; }
+}
+@media (max-width: 620px) {
+  .zeropaz footer { height: auto; flex-wrap: wrap; padding-block: 24px; }
+  .zeropaz footer .contact { margin: 0 0 0 auto; }
+  .zeropaz footer .resources { width: 100%; justify-content: space-between; }
 }
 @media (max-width: 480px) {
   .zeropaz .film { font-size: 18px; gap: 10px; }
