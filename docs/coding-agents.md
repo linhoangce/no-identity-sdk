@@ -6,9 +6,9 @@ This documentation is published in forms a coding agent can read directly, and t
 
 | File | Contents |
 | --- | --- |
-| [`llms.txt`](https://zeropaz.com/llms.txt) | An index of every page, with a one-line summary each, in the [llms.txt](https://llmstxt.org) format. |
-| [`llms-full.txt`](https://zeropaz.com/llms-full.txt) | Every page in one Markdown file. |
-| `<page>.md` | Any page as Markdown at the same path, for example [`getting-started.md`](https://zeropaz.com/getting-started.md). |
+| [`llms.txt`](https://docs.zeropaz.com/llms.txt) | An index of every page, with a one-line summary each, in the [llms.txt](https://llmstxt.org) format. |
+| [`llms-full.txt`](https://docs.zeropaz.com/llms-full.txt) | Every page in one Markdown file. |
+| `<page>.md` | Any page as Markdown at the same path, for example [`getting-started.md`](https://docs.zeropaz.com/getting-started.md). |
 
 Each HTML page also links its Markdown copy with `<link rel="alternate" type="text/markdown">` and the index with `<link rel="describedby">`.
 
@@ -19,7 +19,7 @@ Paste this into the `AGENTS.md` (or `CLAUDE.md`, `.cursor/rules`, or similar) of
 ```md
 ## No Identity SDK
 
-This project uses the No Identity SDK. Documentation for agents: https://zeropaz.com/llms.txt
+This project uses the No Identity SDK. Documentation for agents: https://docs.zeropaz.com/llms.txt
 
 ### Always
 - The SDK is an early preview. Apple Wallet and Google Wallet are unverified. Use synthetic identity values; never real identities or real bookings.

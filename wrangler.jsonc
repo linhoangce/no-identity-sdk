@@ -7,7 +7,7 @@
     { "pattern": "www.zeropaz.com", "custom_domain": true }
   ],
   "assets": {
-    "directory": "./docs/.vitepress/dist",
+    "directory": "./docs/landing/.vitepress/dist",
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page"
   }

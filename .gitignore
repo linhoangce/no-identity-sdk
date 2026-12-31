@@ -8,7 +8,8 @@ coverage/
 *.pem
 *.pfx
 *.p12
-docs/.vitepress/cache/
+docs/**/.vitepress/cache/
+.wrangler/
 docs/public/demo/
 
 # Local essay draft and its artwork

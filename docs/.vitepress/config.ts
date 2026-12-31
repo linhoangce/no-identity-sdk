@@ -1,10 +1,11 @@
 import { defineConfig, type DefaultTheme } from "vitepress";
-import { collectPage, writeLlms } from "./llms.ts";
+import { writeLlms } from "./llms.ts";
 
 const repo = "https://github.com/zeropaz/no-identity-sdk";
-const site = "https://zeropaz.com/";
+const site = "https://docs.zeropaz.com/";
+const home = "https://zeropaz.com/";
 const base = "/";
-const description = "TypeScript SDKs for AI agents and booking providers. Your wallet sends ID details directly to the provider. Your agent gets the booking confirmation.";
+const description = "TypeScript SDKs for booking providers and AI agents. Verify passenger ID directly from a digital wallet and return a booking reference to the agent.";
 
 const sidebar: DefaultTheme.SidebarItem[] = [
   { text: "Introduction", items: [{ text: "Getting started", link: "/getting-started" }, { text: "The web demo", link: "/demo" }] },
@@ -47,12 +48,14 @@ export default defineConfig({
   description,
   lang: "en-US",
   base,
+  srcExclude: ["landing/**"],
   head: [
+    ["link", { rel: "icon", href: `${home}brand/mark.svg`, type: "image/svg+xml" }],
     ["meta", { name: "theme-color", content: "#0b2545" }],
     ["meta", { property: "og:type", content: "website" }],
     ["meta", { property: "og:site_name", content: "No Identity SDK" }],
-    ["meta", { property: "og:image", content: `${site}social-preview.png` }],
-    ["meta", { property: "og:image:alt", content: "No Identity SDK: the AI agent sends a booking request to the airline, while the wallet sends ID details directly to the airline." }],
+    ["meta", { property: "og:image", content: `${home}social-preview.png` }],
+    ["meta", { property: "og:image:alt", content: "Zeropaz: Identity separation for agentic bookings. A digital wallet holds an ID and a boarding pass." }],
     ["meta", { name: "twitter:card", content: "summary_large_image" }],
   ],
   markdown: {
@@ -66,14 +69,17 @@ export default defineConfig({
     },
   },
   // Every page points agents at its Markdown copy and at llms.txt (https://llmstxt.org).
-  transformPageData: collectPage,
-  transformHead: ({ pageData }) => [
-    ["meta", { property: "og:title", content: pageData.title || "No Identity SDK" }],
-    ["meta", { property: "og:description", content: pageData.description || description }],
-    ["meta", { property: "og:url", content: pageData.relativePath === "index.md" ? site : site + pageData.relativePath.replace(/\.md$/, ".html") }],
-    ["link", { rel: "alternate", type: "text/markdown", href: `${base}${pageData.relativePath}` }],
-    ["link", { rel: "describedby", href: `${base}llms.txt` }],
-  ],
+  transformHead: ({ pageData }) => {
+    const url = pageData.relativePath === "index.md" ? site : site + pageData.relativePath.replace(/\.md$/, "");
+    return [
+      ["link", { rel: "canonical", href: url }],
+      ["meta", { property: "og:title", content: pageData.title || "No Identity SDK" }],
+      ["meta", { property: "og:description", content: pageData.description || description }],
+      ["meta", { property: "og:url", content: url }],
+      ["link", { rel: "alternate", type: "text/markdown", href: `${base}${pageData.relativePath}` }],
+      ["link", { rel: "describedby", href: `${base}llms.txt` }],
+    ];
+  },
   buildEnd: config => writeLlms(config, {
     site, sidebar, title: "No Identity SDK", summary: description,
     descriptions: {
@@ -102,7 +108,8 @@ export default defineConfig({
   }),
   themeConfig: {
     nav: [
-      { text: "Documentation", link: "/getting-started", activeMatch: "^/(?!demo|index|vision)[a-z]" },
+      { text: "Zeropaz", link: home },
+      { text: "Getting started", link: "/getting-started" },
       { text: "Vision", link: "/vision" },
       { text: "Demo", link: "/demo" },
     ],

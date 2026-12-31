@@ -4,11 +4,15 @@
   "license": "Apache-2.0",
   "version": "0.0.0",
   "type": "module",
-  "description": "The documentation site and landing page, built with VitePress. The landing page replays the web demo.",
+  "description": "The Zeropaz landing page and No Identity SDK documentation, built with VitePress.",
   "scripts": {
     "docs:dev": "node ../scripts/site-demo.mjs && vitepress dev",
-    "docs:build": "node ../scripts/site-demo.mjs && vitepress build",
-    "docs:preview": "vitepress preview"
+    "docs:build": "pnpm sdk-docs:build && pnpm site:build",
+    "sdk-docs:build": "node ../scripts/site-demo.mjs && vitepress build",
+    "docs:preview": "vitepress preview",
+    "site:dev": "vitepress dev landing",
+    "site:build": "vitepress build landing",
+    "site:preview": "vitepress preview landing"
   },
   "devDependencies": {
     "mermaid": "12.4.1",
