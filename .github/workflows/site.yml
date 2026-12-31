@@ -59,13 +59,25 @@ jobs:
       # The deployed site replays a run recorded now, not the committed one, so its dates are current.
       - if: github.event_name != 'pull_request'
         run: pnpm demo:record
-      - run: pnpm docs:build
-      - run: pnpm exec wrangler deploy --dry-run
-      - run: pnpm exec wrangler deploy --config docs/wrangler.jsonc --dry-run
+      # Check automatic config selection with only the intended Worker assets present.
+      - name: Check docs from both Wrangler working directories
+        env:
+          WORKERS_CI: "1"
+        run: |
+          pnpm sdk-docs:build
+          pnpm exec wrangler deploy --dry-run
+          pnpm exec wrangler deploy --cwd docs --dry-run
+          mv docs/.vitepress/dist "$RUNNER_TEMP/sdk-docs"
+      - name: Check landing page independently
+        env:
+          WORKERS_CI: "1"
+        run: |
+          pnpm site:build
+          pnpm exec wrangler deploy --dry-run
       - if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v5
         with:
-          path: docs/.vitepress/dist
+          path: ${{ runner.temp }}/sdk-docs
 
   deploy:
     name: Deploy to GitHub Pages
